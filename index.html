@@ -340,6 +340,88 @@
     }
     .swatch.peak-swatch { background: var(--accent-soft); border: 1px solid var(--accent); }
 
+    /* Cars and driver */
+    .driver-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.85rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .driver-days {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .day-driver {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      min-width: 5.6rem;
+      margin: 0;
+      padding: 0.35rem 0.4rem 0.45rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .day-driver .dow {
+      font-size: 0.65rem;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .day-driver .num {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      line-height: 1.15;
+    }
+
+    .day-driver select {
+      width: 100%;
+      margin-top: 0.15rem;
+      padding: 0.28rem 1.35rem 0.28rem 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 650;
+      background-position: right 0.35rem center;
+    }
+
+    .day-driver.has-driver {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .driver-actions {
+      display: flex;
+      gap: 0.4rem;
+      padding-bottom: 0.15rem;
+    }
+
+    .text-btn {
+      margin: 0;
+      padding: 0.4rem 0.7rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 600 0.82rem var(--font-sans);
+      cursor: pointer;
+    }
+
+    .text-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    #cars-table { min-width: 28rem; }
+    #cars-table td, #cars-table th { white-space: nowrap; }
+
     /* Tables */
     table {
       width: 100%;
@@ -777,6 +859,8 @@
       .stats { grid-template-columns: 1fr; }
       th, td { padding: 0.6rem 0.7rem; }
       .villa-pays th, .villa-pays td { padding: 0.6rem 0.55rem; }
+      .day-driver:hover,
+      .text-btn:hover { border-color: var(--accent); }
       .gantt { --name-col: 8rem; }
       .gallery-stage img { height: min(62vw, 22rem); }
       .villa-thumb { width: 8.6rem; }
@@ -819,6 +903,39 @@
       <p class="legend">
         <span><i class="swatch peak-swatch"></i> Busiest night · Fri 25 Dec</span>
       </p>
+    </section>
+
+    <section aria-labelledby="cars-heading">
+      <h2 id="cars-heading">Cars and driver</h2>
+      <p class="lede" id="cars-lede"></p>
+      <div class="driver-bar">
+        <div class="driver-days" id="driver-days" role="group" aria-label="Days with a driver"></div>
+        <div class="driver-actions">
+          <button type="button" class="text-btn" id="driver-none">No driver</button>
+          <button type="button" class="text-btn" id="driver-one">One driver</button>
+          <button type="button" class="text-btn" id="driver-both">Both cars</button>
+        </div>
+      </div>
+      <div class="panel scroll">
+        <table id="cars-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="num">Days here</th>
+              <th class="num">Share</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              <td></td>
+              <td class="num" id="cars-total"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="note" id="cars-note"></p>
     </section>
 
     <section aria-labelledby="props-heading">
@@ -1017,6 +1134,52 @@
 
     const days = [];
     for (let d = DAY_START; d <= DAY_END; d++) days.push(d);
+
+    const CAR_PER_DAY = 3000;
+    const DRIVER_PER_DAY = 2000;
+    const CAR_COUNT = 2;
+    const CAR_DAY_START = Math.min(...guests.map((g) => g.arrive));
+    const CAR_DAY_END = Math.max(...guests.map((g) => g.leave));
+    const carDays = [];
+    for (let d = CAR_DAY_START; d <= CAR_DAY_END; d++) carDays.push(d);
+    const DRIVER_STORAGE_KEY = "goa-trip-driver-counts";
+
+    function inGoaOn(person, day) {
+      return person.arrive <= day && day <= person.leave;
+    }
+
+    function defaultDriverCounts() {
+      return Object.fromEntries(carDays.map((d) => [d, 1]));
+    }
+
+    function loadDriverCounts() {
+      const base = defaultDriverCounts();
+      try {
+        const raw = localStorage.getItem(DRIVER_STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
+        for (const day of carDays) {
+          const n = Number(parsed[day]);
+          if (n === 0 || n === 1 || n === 2) base[day] = n;
+        }
+        return base;
+      } catch (err) {
+        return base;
+      }
+    }
+
+    let driverCounts = loadDriverCounts();
+
+    function saveDriverCounts() {
+      localStorage.setItem(DRIVER_STORAGE_KEY, JSON.stringify(driverCounts));
+    }
+
+    function setAllDrivers(count) {
+      driverCounts = Object.fromEntries(carDays.map((d) => [d, count]));
+      saveDriverCounts();
+      renderTransport();
+    }
 
     function weekday(day) {
       return WEEKDAYS[new Date(YEAR, MONTH, day).getDay()];
@@ -2097,6 +2260,84 @@
       if (pays) pays.hidden = details.classList.contains("pays-hidden");
     });
 
+    function transportBill() {
+      const rows = guests.map((g) => ({ g, days: 0, exact: 0 }));
+      let carTotal = 0;
+      let driverTotal = 0;
+      for (const day of carDays) {
+        const present = rows.filter((row) => inGoaOn(row.g, day));
+        if (!present.length) continue;
+        const cars = CAR_COUNT * CAR_PER_DAY;
+        const drivers = driverCounts[day] || 0;
+        const driver = drivers * DRIVER_PER_DAY;
+        carTotal += cars;
+        driverTotal += driver;
+        const share = (cars + driver) / present.length;
+        for (const row of present) {
+          row.days += 1;
+          row.exact += share;
+        }
+      }
+      const amounts = rows.map((row) => ({ ...row, amount: Math.round(row.exact) }));
+      const rounded = amounts.reduce((sum, row) => sum + row.amount, 0);
+      return { amounts, carTotal, driverTotal, grand: carTotal + driverTotal, rounded };
+    }
+
+    function renderTransport() {
+      const bill = transportBill();
+      document.getElementById("cars-lede").textContent =
+        `Two cars at ${inr(CAR_PER_DAY)} each, every day from ${formatDay(CAR_DAY_START)} through ${formatDay(CAR_DAY_END)}. A driver is ${inr(DRIVER_PER_DAY)}. Pick how many drivers each day — up to one per car — and the shares update. Each day’s cars and drivers are split equally among everyone in Goa that day, from arrival through departure.`;
+
+      const group = document.getElementById("driver-days");
+      group.innerHTML = carDays.map((d) => {
+        const count = driverCounts[d] || 0;
+        const options = [0, 1, 2].map((n) => {
+          const label = n === 0 ? "No driver" : n === 1 ? "1 driver" : "2 drivers";
+          return `<option value="${n}"${n === count ? " selected" : ""}>${label}</option>`;
+        }).join("");
+        return `
+          <label class="day-driver${count ? " has-driver" : ""}">
+            <span class="dow">${weekday(d)}</span>
+            <span class="num">${d}</span>
+            <select data-day="${d}" aria-label="Drivers on ${formatDayLong(d)}">${options}</select>
+          </label>
+        `;
+      }).join("");
+      group.querySelectorAll("select").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          driverCounts[Number(sel.dataset.day)] = Number(sel.value);
+          saveDriverCounts();
+          renderTransport();
+        });
+      });
+
+      const body = document.querySelector("#cars-table tbody");
+      body.innerHTML = bill.amounts.map(({ g, days: here, amount }) => `
+        <tr>
+          <td class="name-cell">${esc(g.name)}</td>
+          <td class="num">${here}</td>
+          <td class="num">${inr(amount)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("cars-total").textContent = inr(bill.grand);
+
+      const driverShifts = carDays.reduce((sum, day) => sum + (driverCounts[day] || 0), 0);
+      const drift = bill.rounded - bill.grand;
+      const driftNote = drift === 0
+        ? ""
+        : ` Rounded shares come to ${inr(bill.rounded)}, ${inr(Math.abs(drift))} ${drift > 0 ? "over" : "under"} the total, because amounts are rounded to the nearest rupee.`;
+      const driverBit = driverShifts === 0
+        ? "No drivers selected."
+        : `${driverShifts} driver-${driverShifts === 1 ? "day" : "days"} add ${inr(bill.driverTotal)}.`;
+      document.getElementById("cars-note").textContent =
+        `Cars are ${inr(bill.carTotal)} (${CAR_COUNT} × ${inr(CAR_PER_DAY)} × ${carDays.length} days). ${driverBit}${driftNote}`;
+    }
+
+    document.getElementById("driver-none").addEventListener("click", () => setAllDrivers(0));
+    document.getElementById("driver-one").addEventListener("click", () => setAllDrivers(1));
+    document.getElementById("driver-both").addEventListener("click", () => setAllDrivers(2));
+
     function renderStats() {
       document.getElementById("stats").innerHTML = `
         <div class="stat">
@@ -2272,6 +2513,7 @@
 
     renderStats();
     renderGantt();
+    renderTransport();
     renderProperties();
     renderGallery();
   </script>
