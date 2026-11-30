@@ -180,9 +180,9 @@
 
     /* Timeline */
     .gantt {
-      --name-col: 8.8rem;
-      --cols: 5;
-      min-width: 28rem;
+      --name-col: 12.4rem;
+      --cols: 9;
+      min-width: calc(var(--name-col) + var(--cols) * 2.7rem);
     }
 
     .gantt-head,
@@ -206,13 +206,57 @@
       z-index: 1;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.55rem 0.75rem;
+      gap: 0.45rem;
+      padding: 0.45rem 0.55rem 0.45rem 0.7rem;
       background: var(--surface);
       font-size: 0.9rem;
       font-weight: 600;
       border-right: 1px solid var(--line);
     }
+
+    .who {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      line-height: 1.2;
+    }
+
+    .who-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .who-when {
+      font-size: 0.68rem;
+      font-weight: 550;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .gantt-row.is-out .pip { opacity: 0.35; }
+    .gantt-row.is-out .who-name { color: var(--ink-soft); }
+
+    .stay-btn {
+      margin-left: auto;
+      flex: 0 0 auto;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font: 650 0.68rem var(--font-sans);
+      letter-spacing: 0.03em;
+      border-radius: 99px;
+      padding: 0.18rem 0.45rem;
+      cursor: pointer;
+    }
+
+    .stay-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .stay-short { display: none; }
 
     .gantt-head .gantt-name {
       font-size: 0.7rem;
@@ -262,6 +306,7 @@
     }
 
     .day-h.weekend { background: var(--bg-warm); }
+    .day-h.villa .num { color: var(--accent); }
     .day-h.peak {
       background: var(--accent-soft);
     }
@@ -280,7 +325,7 @@
       display: grid;
       grid-column: 2 / -1;
       grid-template-columns: repeat(var(--cols), minmax(2.55rem, 1fr));
-      min-height: 2.7rem;
+      min-height: 3.15rem;
     }
 
     .gantt-cell {
@@ -310,6 +355,48 @@
       z-index: 1;
       pointer-events: none;
     }
+
+    .handle {
+      position: absolute;
+      top: -0.45rem;
+      bottom: -0.45rem;
+      width: 1.15rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: ew-resize;
+      touch-action: none;
+      pointer-events: auto;
+    }
+
+    .handle-start { left: -0.4rem; z-index: 2; }
+    .handle-end { right: -0.4rem; z-index: 1; }
+
+    .handle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0.42rem;
+      height: 1.05rem;
+      transform: translate(-50%, -50%);
+      border-radius: 99px;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(26, 22, 18, 0.38);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .handle::after {
+        background: #2a2420;
+        box-shadow: 0 0 0 2px rgba(243, 236, 228, 0.75);
+      }
+    }
+
+    .handle:focus-visible { outline: none; }
+    .handle:focus-visible::after { box-shadow: 0 0 0 2px var(--accent); }
+
+    body.dragging-stay { cursor: ew-resize; user-select: none; }
 
     .legend {
       display: flex;
@@ -860,8 +947,15 @@
       th, td { padding: 0.6rem 0.7rem; }
       .villa-pays th, .villa-pays td { padding: 0.6rem 0.55rem; }
       .day-driver:hover,
-      .text-btn:hover { border-color: var(--accent); }
-      .gantt { --name-col: 8rem; }
+      .text-btn:hover,
+      .stay-btn:hover { border-color: var(--accent); color: var(--ink); }
+      .gantt { --name-col: 11.2rem; }
+      .stay-long { display: none; }
+      .stay-short { display: inline; }
+      .stay-btn { min-width: 1.7rem; padding-inline: 0.35rem; }
+      .handle { width: 1.55rem; }
+      .handle-start { left: -0.55rem; }
+      .handle-end { right: -0.55rem; }
       .gallery-stage img { height: min(62vw, 22rem); }
       .villa-thumb { width: 8.6rem; }
       .villa-info, .villa-pays { padding: 1rem 0.9rem 1.2rem; }
@@ -878,6 +972,15 @@
       <div class="stats" id="stats"></div>
     </header>
 
+    <section aria-labelledby="timeline-heading">
+      <h2 id="timeline-heading">Who is there when</h2>
+      <p class="lede">Drag either end of a bar to set check-in and check-out, from 19 Dec through 27 Dec. Remove a bar to leave someone out of the splits, or add one if they are coming. The villa booking is still the nights of 23–27 Dec.</p>
+      <div class="panel scroll">
+        <div class="gantt" id="gantt"></div>
+      </div>
+      <p class="legend" id="gantt-legend"></p>
+    </section>
+
     <section aria-labelledby="gallery-heading">
       <h2 id="gallery-heading">Villa photos</h2>
       <p class="lede">Tap a villa to switch photos and see what’s on the listing. Totals are for 23–27 Dec, 4 nights.</p>
@@ -892,17 +995,6 @@
         <div class="photo-strip" id="photo-strip"></div>
         <div class="villa-details pays-hidden" id="villa-details"></div>
       </div>
-    </section>
-
-    <section aria-labelledby="timeline-heading">
-      <h2 id="timeline-heading">Who is there when</h2>
-      <p class="lede">A coloured bar marks each night someone is in Goa. Everyone leaves by 27 Dec, the villa checkout.</p>
-      <div class="panel scroll">
-        <div class="gantt" id="gantt"></div>
-      </div>
-      <p class="legend">
-        <span><i class="swatch peak-swatch"></i> Busiest night · Fri 25 Dec</span>
-      </p>
     </section>
 
     <section aria-labelledby="cars-heading">
@@ -970,8 +1062,10 @@
     const MONTH = 11; // December
     const DAY_START = 23;
     const DAY_END = 27;
+    const TIMELINE_START = 19;
+    const TIMELINE_END = 27;
     const BOOKING = { arrive: 23, leave: 27 };
-    const PEAK_GUESTS = 8;
+    const STAY_STORAGE_KEY = "goa-trip-stays";
     const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const PALETTE = [
       "#c45c26", "#1a7a75", "#3d5a80", "#7b4b94",
@@ -1132,24 +1226,36 @@
       }
     ];
 
-    const days = [];
-    for (let d = DAY_START; d <= DAY_END; d++) days.push(d);
+    const timelineDays = [];
+    for (let d = TIMELINE_START; d <= TIMELINE_END; d++) timelineDays.push(d);
 
     const CAR_PER_DAY = 3000;
     const DRIVER_PER_DAY = 2000;
     const CAR_COUNT = 2;
-    const CAR_DAY_START = Math.min(...guests.map((g) => g.arrive));
-    const CAR_DAY_END = Math.max(...guests.map((g) => g.leave));
-    const carDays = [];
-    for (let d = CAR_DAY_START; d <= CAR_DAY_END; d++) carDays.push(d);
     const DRIVER_STORAGE_KEY = "goa-trip-driver-counts";
 
+    function hasStay(person) {
+      return person.arrive != null && person.leave != null && person.leave > person.arrive;
+    }
+
     function inGoaOn(person, day) {
-      return person.arrive <= day && day <= person.leave;
+      return hasStay(person) && person.arrive <= day && day <= person.leave;
+    }
+
+    function activeCarDays() {
+      const people = guests.filter(hasStay);
+      if (!people.length) return [];
+      const start = Math.min(...people.map((g) => g.arrive));
+      const end = Math.max(...people.map((g) => g.leave));
+      const list = [];
+      for (let d = start; d <= end; d++) {
+        if (people.some((g) => inGoaOn(g, d))) list.push(d);
+      }
+      return list;
     }
 
     function defaultDriverCounts() {
-      return Object.fromEntries(carDays.map((d) => [d, 1]));
+      return Object.fromEntries(timelineDays.map((d) => [d, 1]));
     }
 
     function loadDriverCounts() {
@@ -1159,7 +1265,7 @@
         if (!raw) return base;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
-        for (const day of carDays) {
+        for (const day of timelineDays) {
           const n = Number(parsed[day]);
           if (n === 0 || n === 1 || n === 2) base[day] = n;
         }
@@ -1176,9 +1282,44 @@
     }
 
     function setAllDrivers(count) {
-      driverCounts = Object.fromEntries(carDays.map((d) => [d, count]));
+      for (const day of activeCarDays()) driverCounts[day] = count;
       saveDriverCounts();
       renderTransport();
+    }
+
+    function loadStays() {
+      try {
+        const raw = localStorage.getItem(STAY_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return;
+        for (const g of guests) {
+          const saved = parsed.find((s) => s && s.name === g.name);
+          if (!saved) continue;
+          if (saved.arrive == null || saved.leave == null) {
+            g.arrive = null;
+            g.leave = null;
+            continue;
+          }
+          const arrive = Number(saved.arrive);
+          const leave = Number(saved.leave);
+          if (!Number.isInteger(arrive) || !Number.isInteger(leave)) continue;
+          if (arrive < TIMELINE_START || leave > TIMELINE_END || leave <= arrive) continue;
+          g.arrive = arrive;
+          g.leave = leave;
+        }
+      } catch (err) {
+        return;
+      }
+    }
+
+    function saveStays() {
+      const payload = guests.map((g) => ({ name: g.name, arrive: g.arrive, leave: g.leave }));
+      try {
+        localStorage.setItem(STAY_STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        return;
+      }
     }
 
     function weekday(day) {
@@ -1203,14 +1344,15 @@
     }
 
     function nightsOf(person) {
-      return person.leave - person.arrive;
+      return hasStay(person) ? person.leave - person.arrive : 0;
     }
 
     function presentOn(person, day) {
-      return person.arrive <= day && day < person.leave;
+      return hasStay(person) && person.arrive <= day && day < person.leave;
     }
 
     function coveredNights(person) {
+      if (!hasStay(person)) return 0;
       let n = 0;
       for (let d = BOOKING.arrive; d < BOOKING.leave; d++) {
         if (presentOn(person, d)) n += 1;
@@ -1228,25 +1370,32 @@
       return null;
     }
 
-    const personNights = guests.reduce((sum, g) => sum + coveredNights(g), 0);
+    let personNights = 0;
+    let busiest = { day: BOOKING.arrive, count: 0, people: [] };
+    let pricedProperties = [];
 
-    const occupancyByDay = days.map((d) => ({
-      day: d,
-      people: occupancy(d),
-      count: occupancy(d).length
-    }));
+    function syncDerived() {
+      personNights = guests.reduce((sum, g) => sum + coveredNights(g), 0);
+      busiest = { day: BOOKING.arrive, count: 0, people: [] };
+      for (let d = BOOKING.arrive; d < BOOKING.leave; d++) {
+        const people = occupancy(d);
+        if (people.length > busiest.count) busiest = { day: d, count: people.length, people };
+      }
+      for (const p of pricedProperties) {
+        p.rate = p.total == null || !personNights ? null : p.total / personNights;
+      }
+    }
 
-    const busiest = occupancyByDay.reduce((best, row) =>
-      row.count > best.count ? row : best
-    );
+    loadStays();
+    syncDerived();
 
-    const pricedProperties = properties
+    pricedProperties = properties
       .map((p) => {
         const total = propertyTotal(p);
         return {
           ...p,
           total,
-          rate: total == null ? null : total / personNights
+          rate: total == null || !personNights ? null : total / personNights
         };
       })
       .sort((a, b) => {
@@ -1268,18 +1417,20 @@
     }
 
     function barStyle(arrive, leave, color) {
-      const start = Math.max(arrive, DAY_START);
-      const end = Math.min(leave, DAY_END);
+      if (!hasStay({ arrive, leave })) return "display:none";
+      const start = Math.max(arrive, TIMELINE_START);
+      const end = Math.min(leave, TIMELINE_END);
       if (end <= start) return "display:none";
-      const left = ((start - DAY_START) / days.length) * 100;
-      const width = ((end - start) / days.length) * 100;
-      return `left:calc(${left}% + 5px);width:calc(${width}% - 10px);background:${color}`;
+      const left = ((start - TIMELINE_START) / timelineDays.length) * 100;
+      const width = ((end - start) / timelineDays.length) * 100;
+      return `left:${left}%;width:${width}%;background:${color}`;
     }
 
     function cellClass(day) {
       const parts = [];
       if (isWeekend(day)) parts.push("weekend");
-      if (day === busiest.day) parts.push("peak");
+      if (day >= BOOKING.arrive && day < BOOKING.leave) parts.push("villa");
+      if (busiest.count && day === busiest.day) parts.push("peak");
       if (day >= BOOKING.leave && day < DAY_END) parts.push("uncovered");
       return parts.join(" ");
     }
@@ -2224,7 +2375,7 @@
       document.getElementById("villa-details").innerHTML = `
         <div class="villa-info">
           <h3>${esc(p.name)}</h3>
-          <p class="villa-price">${p.total == null ? esc(p.availability || "No quote") : `${inr(p.total)} <span class="muted">· ${inr(p.rate)} per person-night</span>`}</p>
+          <p class="villa-price">${villaPriceHtml(p)}</p>
           <a class="villa-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open listing</a>
           <div class="fact-row">${facts.map((f) => `<span class="fact">${esc(f)}</span>`).join("")}</div>
           ${checkBits.length ? `<p class="note">${esc(checkBits.join(" · "))}.</p>` : ""}
@@ -2261,7 +2412,8 @@
     });
 
     function transportBill() {
-      const rows = guests.map((g) => ({ g, days: 0, exact: 0 }));
+      const carDays = activeCarDays();
+      const rows = guests.filter(hasStay).map((g) => ({ g, days: 0, exact: 0 }));
       let carTotal = 0;
       let driverTotal = 0;
       for (const day of carDays) {
@@ -2280,14 +2432,17 @@
       }
       const amounts = rows.map((row) => ({ ...row, amount: Math.round(row.exact) }));
       const rounded = amounts.reduce((sum, row) => sum + row.amount, 0);
-      return { amounts, carTotal, driverTotal, grand: carTotal + driverTotal, rounded };
+      return { amounts, carDays, carTotal, driverTotal, grand: carTotal + driverTotal, rounded };
     }
 
     function renderTransport() {
       const bill = transportBill();
-      document.getElementById("cars-lede").textContent =
-        `Two cars at ${inr(CAR_PER_DAY)} each, every day from ${formatDay(CAR_DAY_START)} through ${formatDay(CAR_DAY_END)}. A driver is ${inr(DRIVER_PER_DAY)}. Pick how many drivers each day — up to one per car — and the shares update. Each day’s cars and drivers are split equally among everyone in Goa that day, from arrival through departure.`;
+      const carDays = bill.carDays;
+      document.getElementById("cars-lede").textContent = carDays.length
+        ? `Two cars at ${inr(CAR_PER_DAY)} each, on every day someone is in Goa. A driver is ${inr(DRIVER_PER_DAY)}. Pick how many drivers for each of those days — up to one per car. That day’s cars and drivers are split equally among the people there, from check-in through check-out.`
+        : "Add someone on the chart to split the cars and drivers.";
 
+      document.querySelector(".driver-bar").hidden = !carDays.length;
       const group = document.getElementById("driver-days");
       group.innerHTML = carDays.map((d) => {
         const count = driverCounts[d] || 0;
@@ -2327,11 +2482,14 @@
       const driftNote = drift === 0
         ? ""
         : ` Rounded shares come to ${inr(bill.rounded)}, ${inr(Math.abs(drift))} ${drift > 0 ? "over" : "under"} the total, because amounts are rounded to the nearest rupee.`;
-      const driverBit = driverShifts === 0
-        ? "No drivers selected."
-        : `${driverShifts} driver-${driverShifts === 1 ? "day" : "days"} add ${inr(bill.driverTotal)}.`;
-      document.getElementById("cars-note").textContent =
-        `Cars are ${inr(bill.carTotal)} (${CAR_COUNT} × ${inr(CAR_PER_DAY)} × ${carDays.length} days). ${driverBit}${driftNote}`;
+      const driverBit = !carDays.length
+        ? ""
+        : driverShifts === 0
+          ? "No drivers selected."
+          : `${driverShifts} driver-${driverShifts === 1 ? "day" : "days"} add ${inr(bill.driverTotal)}.`;
+      document.getElementById("cars-note").textContent = carDays.length
+        ? `Cars are ${inr(bill.carTotal)} (${CAR_COUNT} × ${inr(CAR_PER_DAY)} × ${carDays.length} days). ${driverBit}${driftNote}`
+        : "Nobody is on the trip, so the cars are not split.";
     }
 
     document.getElementById("driver-none").addEventListener("click", () => setAllDrivers(0));
@@ -2339,16 +2497,19 @@
     document.getElementById("driver-both").addEventListener("click", () => setAllDrivers(2));
 
     function renderStats() {
+      const coming = guests.filter(hasStay).length;
+      const busiestValue = busiest.count ? formatDayLong(busiest.day) : "—";
+      const busiestHint = busiest.count ? `${busiest.count} people staying` : "No one at the villa";
       document.getElementById("stats").innerHTML = `
         <div class="stat">
           <span class="label">People</span>
-          <span class="value">${guests.length}</span>
+          <span class="value">${coming}</span>
           <span class="hint">Coming to Goa</span>
         </div>
         <div class="stat">
           <span class="label">Busiest night</span>
-          <span class="value">${formatDayLong(busiest.day)}</span>
-          <span class="hint">${busiest.count} people staying</span>
+          <span class="value">${busiestValue}</span>
+          <span class="hint">${busiestHint}</span>
         </div>
         <div class="stat">
           <span class="label">Dates</span>
@@ -2358,38 +2519,195 @@
       `;
     }
 
+    function paintLegend() {
+      const legend = document.getElementById("gantt-legend");
+      const label = busiest.count
+        ? `Busiest villa night · ${formatDayLong(busiest.day)}`
+        : "Busiest villa night";
+      legend.innerHTML = `<span><i class="swatch peak-swatch"></i> ${esc(label)}</span><span><i class="swatch" style="background:var(--accent)"></i> Villa nights · 23–26 Dec</span>`;
+    }
+
     function renderGantt() {
-      const headDays = days.map((d) => `
-        <div class="day-h ${cellClass(d)}">
+      const gantt = document.getElementById("gantt");
+      gantt.style.setProperty("--cols", String(timelineDays.length));
+      const headDays = timelineDays.map((d) => `
+        <div class="day-h ${cellClass(d)}" data-day="${d}">
           <span class="dow">${weekday(d)}</span>
           <span class="num">${d}</span>
         </div>
       `).join("");
 
-      const rows = guests.map((g) => {
-        const cells = days.map((d) => `<div class="gantt-cell ${cellClass(d)}"></div>`).join("");
+      const rows = guests.map((g, index) => {
+        const cells = timelineDays.map((d) => `<div class="gantt-cell ${cellClass(d)}" data-day="${d}"></div>`).join("");
+        const staying = hasStay(g);
+        const when = staying ? `${g.arrive}–${g.leave} Dec` : "Not coming";
+        const action = staying
+          ? `<button type="button" class="stay-btn stay-remove" data-index="${index}" aria-label="Remove ${esc(g.name)}"><span class="stay-long">Remove</span><span class="stay-short">×</span></button>`
+          : `<button type="button" class="stay-btn stay-add" data-index="${index}"><span class="stay-long">Add</span><span class="stay-short">+</span></button>`;
+        const bar = staying ? `
+          <div class="bar" style="${barStyle(g.arrive, g.leave, g.color)}">
+            <button type="button" class="handle handle-start" data-edge="start" data-index="${index}" aria-label="${esc(g.name)} check-in, ${formatDay(g.arrive)}"></button>
+            <button type="button" class="handle handle-end" data-edge="end" data-index="${index}" aria-label="${esc(g.name)} check-out, ${formatDay(g.leave)}"></button>
+          </div>` : "";
         return `
-          <div class="gantt-row">
+          <div class="gantt-row${staying ? "" : " is-out"}" data-index="${index}">
             <div class="gantt-name">
-              <span class="pip" style="--person:${g.color}; background:${g.color}"></span>
-              ${g.name}
+              <span class="pip" style="background:${g.color}"></span>
+              <span class="who">
+                <span class="who-name">${esc(g.name)}</span>
+                <span class="who-when">${esc(when)}</span>
+              </span>
+              ${action}
             </div>
             <div class="gantt-track">
               ${cells}
-              <div class="bar" style="${barStyle(g.arrive, g.leave, g.color)}" title="${g.name}: ${formatDay(g.arrive)} → ${formatDay(g.leave)}"></div>
+              ${bar}
             </div>
           </div>
         `;
       }).join("");
 
-      document.getElementById("gantt").innerHTML = `
+      gantt.innerHTML = `
         <div class="gantt-head">
           <div class="gantt-name">Name</div>
           ${headDays}
         </div>
         ${rows}
       `;
+      paintLegend();
     }
+
+    function paintGuest(index) {
+      const g = guests[index];
+      const row = document.querySelector(`#gantt .gantt-row[data-index="${index}"]`);
+      if (!row || !hasStay(g)) return;
+      const bar = row.querySelector(".bar");
+      if (bar) bar.setAttribute("style", barStyle(g.arrive, g.leave, g.color));
+      const when = row.querySelector(".who-when");
+      if (when) when.textContent = `${g.arrive}–${g.leave} Dec`;
+      const start = row.querySelector(".handle-start");
+      const end = row.querySelector(".handle-end");
+      if (start) start.setAttribute("aria-label", `${g.name} check-in, ${formatDay(g.arrive)}`);
+      if (end) end.setAttribute("aria-label", `${g.name} check-out, ${formatDay(g.leave)}`);
+    }
+
+    function paintPeak() {
+      document.querySelectorAll("#gantt [data-day]").forEach((el) => {
+        const day = Number(el.dataset.day);
+        const base = el.classList.contains("day-h") ? "day-h" : "gantt-cell";
+        el.className = `${base} ${cellClass(day)}`.trim();
+        el.dataset.day = String(day);
+      });
+      paintLegend();
+    }
+
+    function refreshMoney() {
+      renderStats();
+      renderProperties();
+      renderTransport();
+      refreshVillaMoney();
+    }
+
+    function commitStay(index, arrive, leave) {
+      const g = guests[index];
+      if (g.arrive === arrive && g.leave === leave) return;
+      g.arrive = arrive;
+      g.leave = leave;
+      saveStays();
+      syncDerived();
+      paintGuest(index);
+      paintPeak();
+      refreshMoney();
+    }
+
+    function dayFromPointer(index, clientX) {
+      const track = document.querySelector(`#gantt .gantt-row[data-index="${index}"] .gantt-track`);
+      const rect = track.getBoundingClientRect();
+      if (!rect.width) return timelineDays[0];
+      const pos = ((clientX - rect.left) / rect.width) * timelineDays.length;
+      const boundary = Math.max(0, Math.min(timelineDays.length - 1, Math.round(pos)));
+      return timelineDays[boundary];
+    }
+
+    function setEdge(index, edge, clientX) {
+      const g = guests[index];
+      if (!hasStay(g)) return;
+      const day = dayFromPointer(index, clientX);
+      if (edge === "start") commitStay(index, Math.min(day, g.leave - 1), g.leave);
+      else commitStay(index, g.arrive, Math.max(day, g.arrive + 1));
+    }
+
+    function nudgeStay(index, edge, delta) {
+      const g = guests[index];
+      if (!hasStay(g)) return;
+      if (edge === "start") {
+        const arrive = Math.max(TIMELINE_START, Math.min(g.arrive + delta, g.leave - 1));
+        commitStay(index, arrive, g.leave);
+      } else {
+        const leave = Math.min(TIMELINE_END, Math.max(g.leave + delta, g.arrive + 1));
+        commitStay(index, g.arrive, leave);
+      }
+    }
+
+    function addStay(index) {
+      guests[index].arrive = BOOKING.arrive;
+      guests[index].leave = BOOKING.leave;
+      saveStays();
+      syncDerived();
+      renderGantt();
+      refreshMoney();
+    }
+
+    function removeStay(index) {
+      guests[index].arrive = null;
+      guests[index].leave = null;
+      saveStays();
+      syncDerived();
+      renderGantt();
+      refreshMoney();
+    }
+
+    let dragStay = null;
+    const ganttEl = document.getElementById("gantt");
+    ganttEl.addEventListener("pointerdown", (event) => {
+      const handle = event.target.closest(".handle");
+      if (!handle) return;
+      event.preventDefault();
+      handle.setPointerCapture(event.pointerId);
+      dragStay = {
+        index: Number(handle.dataset.index),
+        edge: handle.dataset.edge,
+        pointerId: event.pointerId
+      };
+      document.body.classList.add("dragging-stay");
+    });
+    document.addEventListener("pointermove", (event) => {
+      if (!dragStay || event.pointerId !== dragStay.pointerId) return;
+      setEdge(dragStay.index, dragStay.edge, event.clientX);
+    });
+    function endDrag(event) {
+      if (!dragStay || event.pointerId !== dragStay.pointerId) return;
+      dragStay = null;
+      document.body.classList.remove("dragging-stay");
+    }
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
+    ganttEl.addEventListener("click", (event) => {
+      const add = event.target.closest(".stay-add");
+      if (add) {
+        addStay(Number(add.dataset.index));
+        return;
+      }
+      const remove = event.target.closest(".stay-remove");
+      if (remove) removeStay(Number(remove.dataset.index));
+    });
+    ganttEl.addEventListener("keydown", (event) => {
+      const handle = event.target.closest(".handle");
+      if (!handle) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      nudgeStay(Number(handle.dataset.index), handle.dataset.edge, event.key === "ArrowRight" ? 1 : -1);
+    });
 
     function renderProperties() {
       const body = document.querySelector("#props-table tbody");
@@ -2401,7 +2719,7 @@
           </td>
           <td>${p.area}</td>
           <td>${layoutOf(p)}</td>
-          <td class="num${p.sleeps < PEAK_GUESTS ? " sleeps-tight" : ""}">${p.sleeps}</td>
+          <td class="num${busiest.count && p.sleeps < busiest.count ? " sleeps-tight" : ""}">${p.sleeps}</td>
           <td class="num">${ratingOf(p)}</td>
           <td class="num">${p.total == null ? "—" : inr(p.total)}</td>
           <td class="num">${p.rate == null ? "—" : inr(p.rate)}</td>
@@ -2410,11 +2728,29 @@
     }
 
     function outsideNights(person) {
+      if (!hasStay(person)) return [];
       const missed = [];
       for (let d = person.arrive; d < person.leave; d++) {
         if (d < BOOKING.arrive || d >= BOOKING.leave) missed.push(d);
       }
       return missed;
+    }
+
+    function villaPriceHtml(p) {
+      if (p.total == null) return esc(p.availability || "No quote");
+      if (p.rate == null) return inr(p.total);
+      return `${inr(p.total)} <span class="muted">· ${inr(p.rate)} per person-night</span>`;
+    }
+
+    function refreshVillaMoney() {
+      const price = document.querySelector("#villa-details .villa-price");
+      if (!price) return;
+      const p = currentVilla();
+      price.innerHTML = villaPriceHtml(p);
+      const pays = document.querySelector("#villa-details .villa-pays");
+      if (!pays) return;
+      pays.innerHTML = paysMarkup(selectedVilla);
+      pays.hidden = document.getElementById("villa-details").classList.contains("pays-hidden");
     }
 
     function nightSpan(list) {
@@ -2444,7 +2780,14 @@
           <p class="note">${esc(why)}</p>
         `;
       }
-      const rows = guests.map((g) => {
+      if (!personNights) {
+        return `
+          <h3 id="villa-pays-heading">What each person pays</h3>
+          <p class="note">Nobody is staying during the 23–27 Dec booking, so the villa total is not split.</p>
+        `;
+      }
+      const payers = guests.filter((g) => coveredNights(g) > 0);
+      const rows = payers.map((g) => {
         const covered = coveredNights(g);
         const amount = Math.round(covered * p.rate);
         return { g, covered, amount };
@@ -2455,25 +2798,27 @@
         ? ""
         : ` Rounded shares come to ${inr(totalRounded)}, ${inr(Math.abs(drift))} ${drift > 0 ? "over" : "under"} the listing, because amounts are rounded to the nearest rupee.`;
 
-      const uncoveredPeople = guests.filter((g) => outsideNights(g).length);
+      const uncoveredPeople = payers.filter((g) => outsideNights(g).length);
+      const skipped = guests.filter((g) => hasStay(g) && coveredNights(g) === 0);
       let note = "";
       if (uncoveredPeople.length) {
         const bits = uncoveredPeople.map((g) => {
           const missed = outsideNights(g);
           const covered = coveredNights(g);
           const who = g.name.split(" ")[0];
-          if (!covered) {
-            return `${g.name} leaves on check-in day, so ${who} is not charged`;
-          }
           return `${g.name}'s ${missed.length === 1 ? "night" : "nights"} of ${nightSpan(missed)} ${missed.length === 1 ? "is" : "are"} outside the 23–27 Dec booking, so ${who} is charged for ${covered} nights, not ${nightsOf(g)}`;
         });
-        note = bits.join(". ") + "." + driftNote;
-      } else {
-        note = driftNote.trim();
+        note = bits.join(". ") + ".";
       }
+      if (skipped.length) {
+        const names = skipped.map((g) => g.name).join(" and ");
+        const verb = skipped.length === 1 ? "has" : "have";
+        note += `${note ? " " : ""}${names} ${verb} no nights in the 23–27 Dec booking, so they are left out of this split.`;
+      }
+      note += driftNote;
 
-      const warn = PEAK_GUESTS > p.sleeps
-        ? `<div class="warn" data-show="true" role="status">This villa sleeps ${p.sleeps}, but ${PEAK_GUESTS} people are staying on ${formatDayLong(busiest.day)}.</div>`
+      const warn = busiest.count > p.sleeps
+        ? `<div class="warn" data-show="true" role="status">This villa sleeps ${p.sleeps}, but ${busiest.count} people are staying on ${formatDayLong(busiest.day)}.</div>`
         : "";
 
       const body = rows.map(({ g, covered, amount }) => `
