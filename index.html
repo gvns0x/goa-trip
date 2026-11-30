@@ -1249,6 +1249,7 @@
       const end = Math.max(...people.map((g) => g.leave));
       const list = [];
       for (let d = start; d <= end; d++) {
+        if (d === DAY_END) continue;
         if (people.some((g) => inGoaOn(g, d))) list.push(d);
       }
       return list;
@@ -2439,7 +2440,7 @@
       const bill = transportBill();
       const carDays = bill.carDays;
       document.getElementById("cars-lede").textContent = carDays.length
-        ? `Two cars at ${inr(CAR_PER_DAY)} each, on every day someone is in Goa. A driver is ${inr(DRIVER_PER_DAY)}. Pick how many drivers for each of those days — up to one per car. That day’s cars and drivers are split equally among the people there, from check-in through check-out.`
+        ? `Two cars at ${inr(CAR_PER_DAY)} each, on every day someone is in Goa except 27 Dec. A driver is ${inr(DRIVER_PER_DAY)}. Pick how many drivers for each of those days — up to one per car. That day’s cars and drivers are split equally among the people there.`
         : "Add someone on the chart to split the cars and drivers.";
 
       document.querySelector(".driver-bar").hidden = !carDays.length;
