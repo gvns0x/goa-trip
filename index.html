@@ -484,6 +484,59 @@
       border-color: var(--accent);
     }
 
+    .rate-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin: 0 0 1rem;
+    }
+
+    label.field.rate-field {
+      min-width: 8.2rem;
+      flex: 0 1 9.5rem;
+    }
+
+    .money-input {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 600;
+    }
+
+    .money-input input {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: 600 1rem var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .money-input input::-webkit-outer-spin-button,
+    .money-input input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .money-input input:focus { outline: none; }
+
+    .money-input:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .driver-actions {
       display: flex;
       gap: 0.4rem;
@@ -1000,6 +1053,17 @@
     <section aria-labelledby="cars-heading">
       <h2 id="cars-heading">Cars and driver</h2>
       <p class="lede" id="cars-lede"></p>
+      <div class="rate-fields">
+        <label class="field rate-field">Car 1 / day
+          <span class="money-input"><span aria-hidden="true">₹</span><input id="car-rate-0" type="number" min="0" step="1" inputmode="numeric" value="3000"></span>
+        </label>
+        <label class="field rate-field">Car 2 / day
+          <span class="money-input"><span aria-hidden="true">₹</span><input id="car-rate-1" type="number" min="0" step="1" inputmode="numeric" value="3000"></span>
+        </label>
+        <label class="field rate-field">Driver / day
+          <span class="money-input"><span aria-hidden="true">₹</span><input id="driver-rate" type="number" min="0" step="1" inputmode="numeric" value="2000"></span>
+        </label>
+      </div>
       <div class="driver-bar">
         <div class="driver-days" id="driver-days" role="group" aria-label="Days with a driver"></div>
         <div class="driver-actions">
@@ -1233,6 +1297,7 @@
     const DRIVER_PER_DAY = 2000;
     const CAR_COUNT = 2;
     const DRIVER_STORAGE_KEY = "goa-trip-driver-counts";
+    const RATES_STORAGE_KEY = "goa-trip-rates";
 
     function hasStay(person) {
       return person.arrive != null && person.leave != null && person.leave > person.arrive;
@@ -1277,6 +1342,46 @@
     }
 
     let driverCounts = loadDriverCounts();
+
+    function defaultRates() {
+      return { cars: [CAR_PER_DAY, CAR_PER_DAY], driver: DRIVER_PER_DAY };
+    }
+
+    function loadRates() {
+      const base = defaultRates();
+      try {
+        const raw = localStorage.getItem(RATES_STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return base;
+        const cars = Array.isArray(parsed.cars) ? parsed.cars : [];
+        for (let i = 0; i < CAR_COUNT; i++) {
+          const n = Math.round(Number(cars[i]));
+          if (Number.isFinite(n) && n >= 0) base.cars[i] = n;
+        }
+        const driver = Math.round(Number(parsed.driver));
+        if (Number.isFinite(driver) && driver >= 0) base.driver = driver;
+        return base;
+      } catch (err) {
+        return base;
+      }
+    }
+
+    let rates = loadRates();
+
+    function saveRates() {
+      try {
+        localStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(rates));
+      } catch (err) {
+        return;
+      }
+    }
+
+    function moneyValue(input) {
+      const n = Math.round(Number(input.value));
+      if (!Number.isFinite(n) || n < 0) return null;
+      return n;
+    }
 
     function saveDriverCounts() {
       localStorage.setItem(DRIVER_STORAGE_KEY, JSON.stringify(driverCounts));
@@ -2420,9 +2525,9 @@
       for (const day of carDays) {
         const present = rows.filter((row) => inGoaOn(row.g, day));
         if (!present.length) continue;
-        const cars = CAR_COUNT * CAR_PER_DAY;
+        const cars = rates.cars.reduce((sum, price) => sum + price, 0);
         const drivers = driverCounts[day] || 0;
-        const driver = drivers * DRIVER_PER_DAY;
+        const driver = drivers * rates.driver;
         carTotal += cars;
         driverTotal += driver;
         const share = (cars + driver) / present.length;
@@ -2440,7 +2545,7 @@
       const bill = transportBill();
       const carDays = bill.carDays;
       document.getElementById("cars-lede").textContent = carDays.length
-        ? `Two cars at ${inr(CAR_PER_DAY)} each, on every day someone is in Goa except 27 Dec. A driver is ${inr(DRIVER_PER_DAY)}. Pick how many drivers for each of those days — up to one per car. That day’s cars and drivers are split equally among the people there.`
+        ? "Two cars on every day someone is in Goa except 27 Dec. Prices are per day. Pick how many drivers for each day — up to one per car. That day’s cars and drivers are split equally among the people there."
         : "Add someone on the chart to split the cars and drivers.";
 
       document.querySelector(".driver-bar").hidden = !carDays.length;
@@ -2488,9 +2593,40 @@
         : driverShifts === 0
           ? "No drivers selected."
           : `${driverShifts} driver-${driverShifts === 1 ? "day" : "days"} add ${inr(bill.driverTotal)}.`;
+      const [carA, carB] = rates.cars;
+      const carFormula = carA === carB
+        ? `${CAR_COUNT} × ${inr(carA)} × ${carDays.length} days`
+        : `${inr(carA)} + ${inr(carB)} a day, for ${carDays.length} days`;
       document.getElementById("cars-note").textContent = carDays.length
-        ? `Cars are ${inr(bill.carTotal)} (${CAR_COUNT} × ${inr(CAR_PER_DAY)} × ${carDays.length} days). ${driverBit}${driftNote}`
+        ? `Cars are ${inr(bill.carTotal)} (${carFormula}). ${driverBit}${driftNote}`
         : "Nobody is on the trip, so the cars are not split.";
+    }
+
+    function readRatesFromInputs() {
+      const car0 = moneyValue(document.getElementById("car-rate-0"));
+      const car1 = moneyValue(document.getElementById("car-rate-1"));
+      const driver = moneyValue(document.getElementById("driver-rate"));
+      if (car0 == null || car1 == null || driver == null) return;
+      if (rates.cars[0] === car0 && rates.cars[1] === car1 && rates.driver === driver) return;
+      rates = { cars: [car0, car1], driver };
+      saveRates();
+      renderTransport();
+    }
+
+    function fillRateInputs() {
+      document.getElementById("car-rate-0").value = String(rates.cars[0]);
+      document.getElementById("car-rate-1").value = String(rates.cars[1]);
+      document.getElementById("driver-rate").value = String(rates.driver);
+    }
+
+    fillRateInputs();
+    for (const id of ["car-rate-0", "car-rate-1", "driver-rate"]) {
+      const input = document.getElementById(id);
+      input.addEventListener("input", readRatesFromInputs);
+      input.addEventListener("change", () => {
+        if (moneyValue(input) == null) input.value = "0";
+        readRatesFromInputs();
+      });
     }
 
     document.getElementById("driver-none").addEventListener("click", () => setAllDrivers(0));
