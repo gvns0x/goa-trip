@@ -181,14 +181,15 @@
     /* Timeline */
     .gantt {
       --name-col: 13.2rem;
+      --day-col: 4.35rem;
       --cols: 9;
-      min-width: calc(var(--name-col) + var(--cols) * 2.7rem);
+      min-width: calc(var(--name-col) + var(--cols) * var(--day-col));
     }
 
     .gantt-head,
     .gantt-row {
       display: grid;
-      grid-template-columns: var(--name-col) repeat(var(--cols), minmax(2.55rem, 1fr));
+      grid-template-columns: var(--name-col) repeat(var(--cols), minmax(var(--day-col), 1fr));
       align-items: stretch;
     }
 
@@ -315,6 +316,44 @@
       font-weight: 620;
     }
 
+    .day-fleet {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      width: 100%;
+      margin-top: 0.28rem;
+    }
+
+    .day-fleet label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.15rem;
+      margin: 0;
+      font-size: 0.58rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .day-fleet select {
+      width: 1.85rem;
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 0.04rem 0.1rem;
+      border-radius: 4px;
+      background-image: none;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .day-fleet select[data-on="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
     .day-h.weekend { background: var(--bg-warm); }
     .day-h.villa .num { color: var(--accent); }
     .day-h.peak {
@@ -334,7 +373,7 @@
       position: relative;
       display: grid;
       grid-column: 2 / -1;
-      grid-template-columns: repeat(var(--cols), minmax(2.55rem, 1fr));
+      grid-template-columns: repeat(var(--cols), minmax(var(--day-col), 1fr));
       min-height: 3.15rem;
     }
 
@@ -597,7 +636,6 @@
     }
 
     td { font-size: 0.95rem; }
-    .villa-pays td, .villa-pays th { white-space: nowrap; }
     td.num, th.num { text-align: right; }
     tr:last-child td { border-bottom: 0; }
     tbody tr:hover td { background: var(--bg-warm); }
@@ -685,333 +723,18 @@
       background: var(--surface-2);
     }
 
-    footer.page-foot {
-      margin-top: 1rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--line);
-      color: var(--ink-soft);
-      font-size: 0.82rem;
-    }
-
-
-    /* Villa photo gallery */
-    .gallery-panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .villa-strip {
-      display: flex;
-      gap: 0.55rem;
-      padding: 0.75rem;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-bottom: 1px solid var(--line);
-      background: var(--surface-2);
-    }
-
-    .villa-thumb {
-      flex: 0 0 auto;
-      width: 9.6rem;
-      margin: 0;
-      padding: 0;
-      border: 2px solid transparent;
-      border-radius: 10px;
-      background: var(--surface);
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      text-align: left;
-      overflow: hidden;
-    }
-
-    .villa-thumb img {
-      display: block;
-      width: 100%;
-      height: 5.4rem;
-      object-fit: cover;
-      background: var(--bg-warm);
-    }
-
-    .villa-thumb-meta {
-      display: block;
-      padding: 0.4rem 0.5rem 0.5rem;
-    }
-
-    .villa-thumb-name {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 650;
-      line-height: 1.3;
-    }
-
-    .villa-thumb-price {
-      display: block;
-      margin-top: 0.2rem;
-      font-size: 0.7rem;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-soft);
-    }
-
-    .villa-thumb[aria-pressed="true"] {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-
-    .villa-thumb:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .gallery-stage {
-      position: relative;
-      background: var(--bg-warm);
-    }
-
-    .gallery-stage img {
-      display: block;
-      width: 100%;
-      height: min(68vw, 28rem);
-      object-fit: cover;
-      background: var(--bg-warm);
-    }
-
-    .gallery-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 2.4rem;
-      height: 2.4rem;
-      border: 0;
-      border-radius: 99px;
-      background: rgba(26, 22, 18, 0.62);
-      color: #fff;
-      font-size: 1.35rem;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .gallery-nav:hover { background: rgba(26, 22, 18, 0.82); }
-    .gallery-nav:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-    }
-    .gallery-nav.prev { left: 0.7rem; }
-    .gallery-nav.next { right: 0.7rem; }
-    .gallery-nav[hidden] { display: none; }
-
-    .photo-count {
-      position: absolute;
-      right: 0.75rem;
-      bottom: 0.7rem;
-      margin: 0;
-      padding: 0.2rem 0.5rem;
-      border-radius: 99px;
-      background: rgba(26, 22, 18, 0.62);
-      color: #fff;
-      font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .photo-strip {
-      display: flex;
-      gap: 0.4rem;
-      padding: 0.65rem 0.75rem;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .photo-thumb {
-      flex: 0 0 auto;
-      width: 4.6rem;
-      height: 3.2rem;
-      margin: 0;
-      padding: 0;
-      border: 2px solid transparent;
-      border-radius: 6px;
-      background: var(--bg-warm);
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .photo-thumb img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .photo-thumb[aria-pressed="true"] { border-color: var(--accent); }
-    .photo-thumb:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .villa-details {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
-      gap: 0;
-      align-items: start;
-      border-top: 0;
-    }
-
-    .villa-details.pays-hidden {
-      grid-template-columns: 1fr;
-    }
-
-    .villa-details.pays-hidden .villa-info {
-      border-right: 0;
-    }
-
-    .villa-details.pays-hidden .villa-pays {
-      display: none;
-    }
-
-    .villa-info {
-      padding: 1.15rem 1.15rem 1.35rem;
-      border-right: 1px solid var(--line);
-      min-width: 0;
-    }
-
-    .villa-pays {
-      padding: 1.15rem 1.15rem 1.35rem;
-      background: var(--surface);
-      min-width: 0;
-    }
-
-    .villa-pays h3 {
-      margin: 0 0 0.35rem;
-      font-family: var(--font-serif);
-      font-size: 1.2rem;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-    }
-
-    .villa-pays .rate-chip {
-      margin: 0 0 0.75rem;
-    }
-
-    .villa-pays .warn {
-      margin-bottom: 0.75rem;
-    }
-
-    .villa-pays .scroll {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      overflow-x: auto;
-    }
-
-    .villa-pays table {
-      min-width: 16rem;
-    }
-
-    .villa-pays .note {
-      margin-top: 0.75rem;
-    }
-
-    .villa-details .villa-info h3 {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-    }
-
-    .villa-price {
-      margin: 0.25rem 0 0;
-      font-size: 1.05rem;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .villa-price .muted {
-      font-weight: 400;
-      font-size: 0.88rem;
-    }
-
-    .villa-link {
-      display: inline-block;
-      margin: 0.35rem 0 0;
-      font-size: 0.92rem;
-    }
-
-    .fact-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem 0.5rem;
-      margin: 1rem 0 0;
-    }
-
-    .fact {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.28rem 0.6rem;
-      border: 1px solid var(--line);
-      border-radius: 99px;
-      background: var(--surface-2);
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .detail-block {
-      margin: 1.15rem 0 0;
-    }
-
-    .detail-block h4 {
-      margin: 0 0 0.4rem;
-      font-size: 0.7rem;
-      font-weight: 650;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-
-    .detail-block ul {
-      margin: 0;
-      padding: 0 0 0 1.1rem;
-    }
-
-    .detail-block li {
-      margin: 0.15rem 0;
-      font-size: 0.92rem;
-    }
-
-    @media (max-width: 900px) {
-      .villa-details { grid-template-columns: 1fr; }
-      .villa-info {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-      }
-      .villa-details.pays-hidden .villa-info { border-bottom: 0; }
-    }
-
     @media (max-width: 700px) {
       .wrap { padding: 1.4rem 0.9rem 3rem; }
       .stats { grid-template-columns: 1fr; }
       th, td { padding: 0.6rem 0.7rem; }
-      .villa-pays th, .villa-pays td { padding: 0.6rem 0.55rem; }
-      .day-driver:hover,
-      .text-btn:hover,
       .stay-btn:hover { border-color: var(--accent); color: var(--ink); }
-      .gantt { --name-col: 12rem; }
+      .gantt { --name-col: 12rem; --day-col: 4.6rem; }
       .stay-long { display: none; }
       .stay-short { display: inline; }
       .stay-btn { min-width: 1.7rem; padding-inline: 0.35rem; }
       .handle { width: 1.55rem; }
       .handle-start { left: -0.55rem; }
       .handle-end { right: -0.55rem; }
-      .gallery-stage img { height: min(62vw, 22rem); }
-      .villa-thumb { width: 8.6rem; }
-      .villa-info, .villa-pays { padding: 1rem 0.9rem 1.2rem; }
     }
 
   </style>
@@ -1027,39 +750,11 @@
 
     <section aria-labelledby="timeline-heading">
       <h2 id="timeline-heading">Who is there when</h2>
-      <p class="lede">Drag either end of a bar to set check-in and check-out, from 19 Dec through 27 Dec. Remove a bar to leave someone out of the splits, or add one if they are coming. Each person’s share of the property total follows the nights they overlap with the 23–27 Dec booking.</p>
+      <p class="lede">Drag either end of a bar to set check-in and check-out, from 19 Dec through 27 Dec. On each day, choose 0, 1, or 2 cars and the same for drivers. Each person’s amount is their share of the property plus their share of the cars and drivers on the days they are there.</p>
       <div class="rate-fields">
         <label class="field rate-field">Property total
           <span class="money-input"><span aria-hidden="true">₹</span><input id="villa-total" type="number" min="0" step="1" inputmode="numeric" aria-describedby="stay-split-note"></span>
         </label>
-      </div>
-      <p class="note stay-note" id="stay-split-note"></p>
-      <div class="panel scroll">
-        <div class="gantt" id="gantt"></div>
-      </div>
-      <p class="legend" id="gantt-legend"></p>
-    </section>
-
-    <section aria-labelledby="gallery-heading">
-      <h2 id="gallery-heading">Villa photos</h2>
-      <p class="lede">Tap a villa to switch photos and see what’s on the listing. Totals are for 23–27 Dec, 4 nights.</p>
-      <div class="gallery-panel">
-        <div class="villa-strip" id="villa-strip" role="tablist" aria-label="Villas"></div>
-        <div class="gallery-stage" id="gallery-stage">
-          <button type="button" class="gallery-nav prev" id="photo-prev" aria-label="Previous photo">‹</button>
-          <img id="gallery-main" alt="" width="1200" height="800">
-          <button type="button" class="gallery-nav next" id="photo-next" aria-label="Next photo">›</button>
-          <p class="photo-count" id="photo-count"></p>
-        </div>
-        <div class="photo-strip" id="photo-strip"></div>
-        <div class="villa-details pays-hidden" id="villa-details"></div>
-      </div>
-    </section>
-
-    <section aria-labelledby="cars-heading">
-      <h2 id="cars-heading">Cars and driver</h2>
-      <p class="lede" id="cars-lede"></p>
-      <div class="rate-fields">
         <label class="field rate-field">Car 1 / day
           <span class="money-input"><span aria-hidden="true">₹</span><input id="car-rate-0" type="number" min="0" step="1" inputmode="numeric" value="3000"></span>
         </label>
@@ -1070,209 +765,35 @@
           <span class="money-input"><span aria-hidden="true">₹</span><input id="driver-rate" type="number" min="0" step="1" inputmode="numeric" value="2000"></span>
         </label>
       </div>
-      <div class="driver-bar">
-        <div class="driver-days" id="driver-days" role="group" aria-label="Days with a driver"></div>
-        <div class="driver-actions">
-          <button type="button" class="text-btn" id="driver-none">No driver</button>
-          <button type="button" class="text-btn" id="driver-one">One driver</button>
-          <button type="button" class="text-btn" id="driver-both">Both cars</button>
-        </div>
-      </div>
+      <p class="note stay-note" id="stay-split-note"></p>
       <div class="panel scroll">
-        <table id="cars-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th class="num">Days here</th>
-              <th class="num">Share</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-          <tfoot>
-            <tr>
-              <td>Total</td>
-              <td></td>
-              <td class="num" id="cars-total"></td>
-            </tr>
-          </tfoot>
-        </table>
+        <div class="gantt" id="gantt"></div>
       </div>
-      <p class="note" id="cars-note"></p>
+      <p class="legend" id="gantt-legend"></p>
     </section>
-
-    <footer class="page-foot">
-      Airbnb prices were converted from USD at ₹93.96/$ and are the stay totals shown in search on 27 Nov 2026, before extra fees at checkout. StayVista totals are the amount payable on 27 Nov 2026 for 23–27 Dec, including tax, after a 20% discount.
-    </footer>
   </div>
 
   <script>
-    const USD_INR = 93.96;
     const YEAR = 2026;
     const MONTH = 11; // December
-    const DAY_START = 23;
     const DAY_END = 27;
     const TIMELINE_START = 19;
     const TIMELINE_END = 27;
     const BOOKING = { arrive: 23, leave: 27 };
-    const STAY_STORAGE_KEY = "goa-trip-stays";
+    const STAY_STORAGE_KEY = "goa-trip-stays-v2";
     const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const PALETTE = [
-      "#c45c26", "#1a7a75", "#3d5a80", "#7b4b94",
-      "#c4a035", "#c45c6a", "#2d8a62", "#d4724e",
-      "#4a7c9b", "#6d5a7c"
-    ];
 
     const guests = [
-      { name: "João", arrive: 19, leave: 27 },
-      { name: "Varnika", arrive: 19, leave: 27 },
-      { name: "Rahul", arrive: 19, leave: 27 },
-      { name: "Rachita", arrive: 19, leave: 27 },
-      { name: "Simran Singh", arrive: 20, leave: 23 },
-      { name: "Roma", arrive: 20, leave: 23 },
-      { name: "Mansi", arrive: 22, leave: 26 },
-      { name: "Vaish", arrive: 23, leave: 27 },
-      { name: "Prutha", arrive: 24, leave: 27 },
-      { name: "Shubham", arrive: 25, leave: 27 }
-    ].map((g, i) => ({ ...g, color: PALETTE[i] }));
-
-    const properties = [
-      {
-        name: "La Zamora Estate Villa 04",
-        area: "Vagator",
-        source: "The Blue Kite",
-        available: false,
-        availability: "Blocked through 23 Dec",
-        sleeps: 7,
-        bedrooms: 3,
-        baths: 3,
-        pool: "private pool",
-        rating: 5.0,
-        reviews: 40,
-        url: "https://www.thebluekite.com/goa/vagator/villas/la-zamora-estate-villa-04?from=2026-12-23&to=2026-12-27&adults=8"
-      },
-      {
-        name: "3BR Pvt Pool near Thalassa",
-        area: "Siolim",
-        source: "Airbnb",
-        availability: "Not in dated search",
-        sleeps: 8,
-        bedrooms: 3,
-        baths: 4,
-        pool: "plunge pool",
-        rating: 5.0,
-        reviews: 4,
-        url: "https://www.airbnb.co.uk/rooms/1795012544737897511?check_in=2026-12-23&check_out=2026-12-27&adults=8"
-      },
-      {
-        name: "Evaya Zest 3BHK Villa",
-        area: "Assagao",
-        source: "Airbnb",
-        available: true,
-        totalUsd: 1369.30,
-        sleeps: 8,
-        bedrooms: 3,
-        baths: 4,
-        pool: "plunge pool",
-        rating: 5.0,
-        reviews: 14,
-        url: "https://www.airbnb.co.uk/rooms/1726780161697151139?check_in=2026-12-23&check_out=2026-12-27&adults=8"
-      },
-      {
-        name: "Banyan Tree Villa",
-        area: "Siolim",
-        source: "Airbnb",
-        availability: "Not in dated search",
-        sleeps: 8,
-        bedrooms: 4,
-        baths: 4.5,
-        pool: "private pool",
-        rating: 5.0,
-        reviews: 4,
-        url: "https://www.airbnb.co.uk/rooms/1712031567276607491?check_in=2026-12-23&check_out=2026-12-27&adults=8"
-      },
-      {
-        name: "4BR Villa with pool and lift",
-        area: "Arpora",
-        source: "Airbnb",
-        available: true,
-        totalUsd: 1914.58,
-        sleeps: 10,
-        bedrooms: 4,
-        baths: 4.5,
-        pool: "private pool",
-        rating: 4.93,
-        reviews: 14,
-        url: "https://www.airbnb.co.uk/rooms/1561404763544288044?check_in=2026-12-23&check_out=2026-12-27&adults=8"
-      },
-      {
-        name: "4BHK Pet-friendly Villa",
-        area: "Siolim",
-        source: "Airbnb",
-        availability: "Not in dated search",
-        sleeps: 12,
-        bedrooms: 4,
-        baths: 4,
-        pool: "pool",
-        rating: 4.94,
-        reviews: 49,
-        url: "https://www.airbnb.co.uk/rooms/1325082124967588435?check_in=2026-12-23&check_out=2026-12-27&adults=8"
-      },
-      {
-        name: "The YG Manor",
-        area: "Anjuna",
-        source: "StayVista",
-        available: true,
-        totalInr: 271192,
-        sleeps: 10,
-        bedrooms: 4,
-        baths: 4,
-        pool: "private pool",
-        rating: 4.9,
-        reviews: 20,
-        url: "https://www.stayvista.com/villa/the-yg-manor?checkin=2026-12-23&checkout=2026-12-27&adult=8&child=0&infant=0&rooms_booked=4"
-      },
-      {
-        name: "Villa Amethyst",
-        area: "Saligao",
-        source: "StayVista",
-        available: true,
-        totalInr: 217073,
-        sleeps: 12,
-        bedrooms: 4,
-        baths: 4,
-        pool: "shared pool",
-        rating: 4.33,
-        reviews: 98,
-        url: "https://www.stayvista.com/villa/villa-amethyst-saligao-4-bhk-villa-in-goa-with-spacious-rooms?checkin=2026-12-23&checkout=2026-12-27&adult=8&child=0&infant=0&rooms_booked=4"
-      },
-      {
-        name: "Casa De Sai",
-        area: "Assagao",
-        source: "StayVista",
-        available: true,
-        totalInr: 257667,
-        sleeps: 10,
-        bedrooms: 4,
-        baths: 4,
-        pool: "private pool",
-        rating: 4.8,
-        reviews: 12,
-        url: "https://www.stayvista.com/villa/casa-de-sai?checkin=2026-12-23&checkout=2026-12-27&adult=8&child=0&infant=0&rooms_booked=4"
-      },
-      {
-        name: "Casa Joe",
-        area: "Vagator",
-        source: "StayVista",
-        available: true,
-        totalInr: 244366,
-        sleeps: 8,
-        bedrooms: 3,
-        baths: 4,
-        pool: "private pool",
-        rating: 4.8,
-        reviews: 73,
-        url: "https://www.stayvista.com/villa/casa-joe?checkin=2026-12-23&checkout=2026-12-27&adult=8&child=0&infant=0&rooms_booked=3"
-      }
+      { name: "João", arrive: 19, leave: 27, color: "#c45c26" },
+      { name: "Varnika", arrive: 19, leave: 27, color: "#1a7a75" },
+      { name: "Rahul", arrive: 19, leave: 27, color: "#3d5a80" },
+      { name: "Rachita", arrive: 19, leave: 27, color: "#7b4b94" },
+      { name: "Mansi", arrive: 23, leave: 27, color: "#2d8a62" },
+      { name: "Vaish", arrive: 23, leave: 27, color: "#d4724e" },
+      { name: "Prutha", arrive: 23, leave: 27, color: "#4a7c9b" },
+      { name: "Shubham", arrive: 25, leave: 27, color: "#6d5a7c" },
+      { name: "Simran Singh", arrive: null, leave: null, color: "#c4a035" },
+      { name: "Roma", arrive: null, leave: null, color: "#c45c6a" }
     ];
 
     const timelineDays = [];
@@ -1281,7 +802,7 @@
     const CAR_PER_DAY = 3000;
     const DRIVER_PER_DAY = 2000;
     const CAR_COUNT = 2;
-    const DRIVER_STORAGE_KEY = "goa-trip-driver-counts";
+    const FLEET_STORAGE_KEY = "goa-trip-day-fleet";
     const RATES_STORAGE_KEY = "goa-trip-rates";
     const VILLA_TOTAL_KEY = "goa-trip-villa-total";
 
@@ -1293,33 +814,33 @@
       return hasStay(person) && person.arrive <= day && day <= person.leave;
     }
 
-    function activeCarDays() {
-      const people = guests.filter(hasStay);
-      if (!people.length) return [];
-      const start = Math.min(...people.map((g) => g.arrive));
-      const end = Math.max(...people.map((g) => g.leave));
-      const list = [];
-      for (let d = start; d <= end; d++) {
-        if (d === DAY_END) continue;
-        if (people.some((g) => inGoaOn(g, d))) list.push(d);
+    function clampFleet(n) {
+      return n === 0 || n === 1 || n === 2 ? n : null;
+    }
+
+    function defaultFleet() {
+      const cars = {};
+      const drivers = {};
+      for (const day of timelineDays) {
+        const open = day !== DAY_END && guests.some((g) => inGoaOn(g, day));
+        cars[day] = open ? 2 : 0;
+        drivers[day] = open ? 1 : 0;
       }
-      return list;
+      return { cars, drivers };
     }
 
-    function defaultDriverCounts() {
-      return Object.fromEntries(timelineDays.map((d) => [d, 1]));
-    }
-
-    function loadDriverCounts() {
-      const base = defaultDriverCounts();
+    function loadFleet() {
+      const base = defaultFleet();
       try {
-        const raw = localStorage.getItem(DRIVER_STORAGE_KEY);
+        const raw = localStorage.getItem(FLEET_STORAGE_KEY);
         if (!raw) return base;
         const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
+        if (!parsed || typeof parsed !== "object") return base;
         for (const day of timelineDays) {
-          const n = Number(parsed[day]);
-          if (n === 0 || n === 1 || n === 2) base[day] = n;
+          const cars = clampFleet(Number(parsed.cars && parsed.cars[day]));
+          const drivers = clampFleet(Number(parsed.drivers && parsed.drivers[day]));
+          if (cars != null) base.cars[day] = cars;
+          if (drivers != null) base.drivers[day] = drivers;
         }
         return base;
       } catch (err) {
@@ -1327,7 +848,16 @@
       }
     }
 
-    let driverCounts = loadDriverCounts();
+    let carCounts = {};
+    let driverCounts = {};
+
+    function saveFleet() {
+      try {
+        localStorage.setItem(FLEET_STORAGE_KEY, JSON.stringify({ cars: carCounts, drivers: driverCounts }));
+      } catch (err) {
+        return;
+      }
+    }
 
     function defaultRates() {
       return { cars: [CAR_PER_DAY, CAR_PER_DAY], driver: DRIVER_PER_DAY };
@@ -1419,16 +949,6 @@
       };
     }
 
-    function saveDriverCounts() {
-      localStorage.setItem(DRIVER_STORAGE_KEY, JSON.stringify(driverCounts));
-    }
-
-    function setAllDrivers(count) {
-      for (const day of activeCarDays()) driverCounts[day] = count;
-      saveDriverCounts();
-      renderTransport();
-    }
-
     function loadStays() {
       try {
         const raw = localStorage.getItem(STAY_STORAGE_KEY);
@@ -1485,10 +1005,6 @@
       return "₹" + Math.round(amount).toLocaleString("en-IN");
     }
 
-    function nightsOf(person) {
-      return hasStay(person) ? person.leave - person.arrive : 0;
-    }
-
     function presentOn(person, day) {
       return hasStay(person) && person.arrive <= day && day < person.leave;
     }
@@ -1506,51 +1022,19 @@
       return guests.filter((g) => presentOn(g, day));
     }
 
-    function propertyTotal(p) {
-      if (p.totalInr != null) return p.totalInr;
-      if (p.totalUsd != null) return Math.round(p.totalUsd * USD_INR);
-      return null;
-    }
-
-    let personNights = 0;
     let busiest = { day: BOOKING.arrive, count: 0, people: [] };
-    let pricedProperties = [];
 
     function syncDerived() {
-      personNights = guests.reduce((sum, g) => sum + coveredNights(g), 0);
       busiest = { day: BOOKING.arrive, count: 0, people: [] };
       for (let d = BOOKING.arrive; d < BOOKING.leave; d++) {
         const people = occupancy(d);
         if (people.length > busiest.count) busiest = { day: d, count: people.length, people };
       }
-      for (const p of pricedProperties) {
-        p.rate = p.total == null || !personNights ? null : p.total / personNights;
-      }
     }
 
     loadStays();
+    ({ cars: carCounts, drivers: driverCounts } = loadFleet());
     syncDerived();
-
-    pricedProperties = properties
-      .map((p) => {
-        const total = propertyTotal(p);
-        return {
-          ...p,
-          total,
-          rate: total == null || !personNights ? null : total / personNights
-        };
-      })
-      .sort((a, b) => {
-        if (a.total == null && b.total == null) return 0;
-        if (a.total == null) return 1;
-        if (b.total == null) return -1;
-        return a.total - b.total;
-      });
-
-    function ratingOf(p) {
-      const score = p.rating.toFixed(p.rating % 1 === 0 ? 1 : 2);
-      return `${score} (${p.reviews})`;
-    }
 
     function barStyle(arrive, leave, color) {
       if (!hasStay({ arrive, leave })) return "display:none";
@@ -1571,788 +1055,6 @@
       return parts.join(" ");
     }
 
-    const listingDetails = {
-      "La Zamora Estate Villa 04": {
-        "propertyType": "Villa in Vagator, Goa",
-        "beds": 3,
-        "checkIn": "2 pm",
-        "checkOut": "11 am",
-        "sleeping": [
-          "Bedroom 1 (ground floor): Double bed, attached washroom, door opening to the pool",
-          "Bedroom 2 (first floor): Double bed, attached washroom, balcony with pool and garden views",
-          "Bedroom 3 (first floor): Double bed, attached washroom, lounge corner",
-          "Extra bed (charges apply): Floor mattress for 1 person"
-        ],
-        "highlights": [
-          "Private pool, 18.4 ft × 10.7 ft, with garden seating",
-          "Carpet area 1,933.22 sq. ft.",
-          "Private terrace and landscaped garden",
-          "Each bedroom has an attached washroom",
-          "Dining area seats 6",
-          "TV and Marshall speaker",
-          "Full generator backup",
-          "Private parking inside the villa, near the entrance",
-          "Chef available on request (ingredients charged at cost)",
-          "Daily housekeeping; towels and linen replenished every 3 nights",
-          "Complimentary high-speed Wi-Fi; cellular coverage for Vi, Airtel and Jio may be limited",
-          "Gated community with 24/7 security",
-          "About 10 minutes from Vagator Beach, Anjuna Beach, Thalassa and Olive"
-        ],
-        "rules": [
-          "Valid ID required at check-in; only registered guests, no visitors",
-          "Loud music not allowed after 10 pm; parties are not allowed",
-          "Security deposit ₹20,000 (short stay) or ₹30,000 (long stay) at check-in",
-          "Smoking only on balconies and outdoor areas; ₹10,000 cleaning fee for indoor smoking",
-          "Drugs are strictly prohibited",
-          "Primary guest must be at least 18",
-          "Pets allowed: max 2, extra ₹10,000 deposit per pet, not allowed in the pool"
-        ],
-        "notes": [
-          "This stay includes Christmas peak dates (24 Dec 2026 – 3 Jan 2027). Peak-date bookings have no refund or credit note if cancelled 0–30 days before check-in."
-        ],
-        "amenities": [
-          "Fresh linen",
-          "GENSET back-up",
-          "WIFI",
-          "24hrs security",
-          "AC",
-          "Daily housekeeping",
-          "Free Parking",
-          "Private plunge pool",
-          "Private pool",
-          "Washing Machine"
-        ],
-        "photos": [
-          {
-            "src": "https://cdn1.thebluekite.com/uploads/property/1622177973-CONF-_DSC3931.webp",
-            "alt": "La Zamora Estate Villa 04"
-          },
-          {
-            "src": "https://cdn1.thebluekite.com/uploads/property/1622458986-CONF-_DSC0550.webp",
-            "alt": "La Zamora Estate Villa 04, photo 2"
-          },
-          {
-            "src": "https://cdn1.thebluekite.com/uploads/property/1622458986-CONF-_DSC0565.webp",
-            "alt": "La Zamora Estate Villa 04, photo 3"
-          },
-          {
-            "src": "https://cdn1.thebluekite.com/uploads/property/1622177966-CONF-_DSC6560.webp",
-            "alt": "La Zamora Estate Villa 04, photo 4"
-          },
-          {
-            "src": "https://cdn1.thebluekite.com/uploads/property/1622177966-CONF-_DSC6647.webp",
-            "alt": "La Zamora Estate Villa 04, photo 5"
-          }
-        ]
-      },
-      "3BR Pvt Pool near Thalassa": {
-        "propertyType": "Entire villa in Siolim",
-        "beds": 4,
-        "sleeping": [
-          "Bedroom 1: King bed, Single bed",
-          "Bedroom 2: King bed",
-          "Bedroom 3: Queen bed"
-        ],
-        "highlights": [
-          "Private plunge pool",
-          "Two living rooms",
-          "Kitchenette and dining area",
-          "Balcony",
-          "Gated villa community",
-          "Self check-in; building staff and housekeeping 10:00–20:00 every day"
-        ],
-        "rules": [
-          "Up to 8 overnight guests",
-          "No pets",
-          "Smoking allowed outdoors only",
-          "Commercial photography allowed",
-          "Celebrations are welcome; outside visitors, additional guests and large gatherings are not permitted",
-          "Keep music at a reasonable volume, especially late"
-        ],
-        "amenities": [
-          "Hairdryer",
-          "Shampoo",
-          "Body soap",
-          "Bidet",
-          "Hot water",
-          "Shower gel",
-          "Washing machine",
-          "Essentials",
-          "Hangers",
-          "Bed linen",
-          "Room-darkening blinds",
-          "Iron",
-          "Clothes drying rack",
-          "Clothes storage: wardrobe and chest of drawers",
-          "TV",
-          "Sound system with Bluetooth and aux",
-          "Air conditioning",
-          "Ceiling fan",
-          "Exterior security cameras on property",
-          "Wifi",
-          "Kitchen",
-          "Fridge",
-          "Microwave",
-          "Cooking basics",
-          "Crockery and cutlery",
-          "Stainless steel gas cooker",
-          "Kettle",
-          "Wine glasses",
-          "Toaster",
-          "Blender",
-          "Dining table",
-          "Private patio or balcony",
-          "Outdoor furniture",
-          "Free parking on premises",
-          "Pool",
-          "Gated community",
-          "Smoking allowed",
-          "Self check-in",
-          "Building staff",
-          "Housekeeping available from 10:00 to 20:00, every day"
-        ],
-        "notIncluded": [
-          "Tumble dryer",
-          "Smoke alarm",
-          "Carbon monoxide alarm",
-          "Heating"
-        ],
-        "photos": [
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/6c29ca06-c6f5-4305-af0f-238e9445c78c.png",
-            "alt": "Patio and pool"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/fc391b45-b731-49ab-af8a-610246280b4f.png",
-            "alt": "Exterior"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/693583e1-b8ba-4a3d-b3d5-89c7ffef59f3.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/10ec03f7-2da1-4a7e-ac08-5350158df8c3.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/f7d0fe3d-c1ae-4691-bc9d-acfbcb300853.jpeg",
-            "alt": "Living room and dining room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/7f47d3a7-0bef-445b-a9c0-6d4a6a6a4b6b.jpeg",
-            "alt": "Kitchen and dining room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/64ee991f-744f-4230-9bac-0b843e92b4b9.jpeg",
-            "alt": "Living room and bedroom"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1795012544737897511/original/2e89166c-37e9-4afa-95b7-7809c84891a9.jpeg",
-            "alt": "Living room and bedroom"
-          }
-        ]
-      },
-      "Evaya Zest 3BHK Villa": {
-        "propertyType": "Entire home in Assagao",
-        "beds": 3,
-        "sleeping": [
-          "Bedroom 1: Double bed, Floor mattress",
-          "Bedroom 2: Double bed",
-          "Bedroom 3: Double bed, Floor mattress"
-        ],
-        "highlights": [
-          "Private pool with sun loungers",
-          "Full kitchen, dining area and living room",
-          "Dedicated workspace",
-          "Balcony and patio",
-          "Gated community",
-          "Self check-in; building staff and housekeeping 6 hours a day"
-        ],
-        "rules": [
-          "Up to 8 overnight guests",
-          "Pets allowed",
-          "Smoking is allowed outdoors only; not inside the villa",
-          "Commercial photography allowed",
-          "Parties and amplified music only until 10:00 pm"
-        ],
-        "amenities": [
-          "Hairdryer",
-          "Cleaning products",
-          "Shampoo",
-          "Hot water",
-          "Shower gel",
-          "Washing machine",
-          "Tumble dryer",
-          "Essentials",
-          "Hangers",
-          "Bed linen",
-          "Iron",
-          "Clothes storage: wardrobe",
-          "TV",
-          "Books and reading material",
-          "Air conditioning",
-          "Ceiling fan",
-          "Wifi",
-          "Dedicated workspace",
-          "Kitchen",
-          "Fridge",
-          "Cooking basics",
-          "Gas cooker",
-          "Kettle",
-          "Wine glasses",
-          "Dining table",
-          "Private entrance",
-          "Private patio or balcony",
-          "Outdoor furniture",
-          "Sun loungers",
-          "Free parking on premises",
-          "Pool",
-          "Gated community",
-          "Pets allowed",
-          "Smoking allowed",
-          "Long-term stays allowed",
-          "Self check-in",
-          "Building staff",
-          "Housekeeping available 6 hours a day"
-        ],
-        "notIncluded": [
-          "Smoke alarm",
-          "Carbon monoxide alarm",
-          "Heating"
-        ],
-        "photos": [
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/6269672f-f7e4-41eb-a661-096a1643622b.jpeg",
-            "alt": "Exterior"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/77175bc7-2697-4ce0-9218-44133f2b29c8.jpeg",
-            "alt": "Patio and pool"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/d3c01083-d613-46ec-9a11-c80ce19d500a.jpeg",
-            "alt": "Living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/9a11d6ee-f218-416e-acc5-d7fa7db12ab5.jpeg",
-            "alt": "Backyard and pool"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/b37f1370-d766-4059-a148-065575f8cea4.jpeg",
-            "alt": "Patio and balcony"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/a181d1b9-24a9-4627-80fa-3195aa4f8c51.jpeg",
-            "alt": "Living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/f042503d-f9ba-4f04-b5f3-d204a9b11a4c.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1726780161697151139/original/e7dc3095-cb35-4fa2-8876-641b98143477.jpeg",
-            "alt": "Living room"
-          }
-        ]
-      },
-      "Banyan Tree Villa": {
-        "propertyType": "Entire home in Siolim",
-        "beds": 4,
-        "sleeping": [
-          "Bedroom 1: King bed, Floor mattress",
-          "Bedroom 2: King bed, Sofa, Floor mattress",
-          "Bedroom 3: King bed, Floor mattress",
-          "Bedroom 4: King bed, Floor mattress"
-        ],
-        "highlights": [
-          "Private pool",
-          "Kitchenette, living room and dining area",
-          "Private back garden and balcony",
-          "Gated community",
-          "Host greets you; cleaning available during stay"
-        ],
-        "rules": [
-          "Up to 8 overnight guests",
-          "Pets allowed",
-          "No parties or events",
-          "No commercial photography"
-        ],
-        "amenities": [
-          "Bath",
-          "Hairdryer",
-          "Cleaning products",
-          "Conditioner",
-          "Body soap",
-          "Hot water",
-          "Washing machine",
-          "Hangers",
-          "Bed linen",
-          "Extra pillows and blankets",
-          "Iron",
-          "Clothes storage: wardrobe and chest of drawers",
-          "TV",
-          "Board games",
-          "Air conditioning",
-          "Ceiling fan",
-          "Exterior security cameras on property",
-          "Fire extinguisher",
-          "First aid kit",
-          "Wifi",
-          "Kitchen",
-          "Fridge",
-          "Microwave",
-          "Cooking basics",
-          "Crockery and cutlery",
-          "Stainless steel gas cooker",
-          "Kettle",
-          "Dining table",
-          "Coffee",
-          "Breadmaker",
-          "Private patio or balcony",
-          "Private back garden",
-          "Outdoor furniture",
-          "Free parking on premises",
-          "Pool",
-          "Gated community",
-          "Pets allowed",
-          "Cleaning available during stay",
-          "Host greets you"
-        ],
-        "notIncluded": [
-          "Tumble dryer",
-          "Essentials",
-          "Smoke alarm",
-          "Carbon monoxide alarm",
-          "Heating"
-        ],
-        "photos": [
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/fca23aba-7dca-4e9d-98ed-2d6052e8a2b4.jpeg",
-            "alt": "Exterior and pool"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/f129c260-76ef-4719-a4dc-4b5bb0f6bf30.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/2586bf9e-1631-4882-b44c-aa353b98cd38.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/9352a458-b751-419d-b447-d17ebf5af597.jpeg",
-            "alt": "Office and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/ac58f389-33d2-415c-8a38-3b2b355c2219.jpeg",
-            "alt": "Living room and bedroom"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/7b5a949f-706e-4aa2-bf82-db704f22116e.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/3eb72ddc-e037-448d-9d33-daa6b329e063.jpeg",
-            "alt": "Living room and bedroom"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1712031567276607491/original/0e1ede23-10e1-4fa6-867d-47c2ab724c02.jpeg",
-            "alt": "Living room and bedroom"
-          }
-        ]
-      },
-      "4BR Villa with pool and lift": {
-        "propertyType": "Entire villa in Arpora",
-        "beds": 5,
-        "sleeping": [
-          "Bedroom 1: King bed, Sofa bed",
-          "Bedroom 2: King bed",
-          "Bedroom 3: Queen bed",
-          "Bedroom 4: King bed"
-        ],
-        "highlights": [
-          "Private outdoor pool, open all year, 24 hours, with sun loungers",
-          "Private hot tub, available all year",
-          "Lift",
-          "Gym, cinema, games room and pool table",
-          "Shared sauna and shared gym nearby",
-          "Private back garden (fully fenced), front gardens and balcony",
-          "Club house pool is open 7 am–7 pm; proper swimwear required",
-          "Free driveway parking for 2 cars",
-          "Park view, river view, waterfront and lake access",
-          "Self check-in; building staff and housekeeping 09:00–17:00 every day",
-          "Mobile networks in Goa can be patchy"
-        ],
-        "rules": [
-          "Up to 10 overnight guests",
-          "No pets",
-          "No smoking; smoke or vape only in open areas",
-          "Quiet hours; keep music and noise low after 8 pm",
-          "No parties or events",
-          "No commercial photography",
-          "Security checks guest IDs at check-in"
-        ],
-        "amenities": [
-          "Park view",
-          "River view",
-          "Bath",
-          "Hairdryer",
-          "Cleaning products",
-          "Shampoo",
-          "Bidet",
-          "Outdoor shower",
-          "Hot water",
-          "Shower gel",
-          "Free washer – In unit",
-          "Free dryer – In unit",
-          "Hangers",
-          "Bed linen",
-          "Extra pillows and blankets",
-          "Room-darkening blinds",
-          "Iron",
-          "Clothes drying rack",
-          "Safe",
-          "Clothes storage: wardrobe, wardrobe and chest of drawers",
-          "55-inch HDTV",
-          "Exercise equipment",
-          "Pool table",
-          "Books and reading material",
-          "Cinema",
-          "Outdoor playground",
-          "AC – split-type ductless system",
-          "Ceiling fan",
-          "Heating",
-          "Exterior security cameras on property",
-          "Fire extinguisher",
-          "First aid kit",
-          "Wifi",
-          "Kitchen",
-          "Fridge",
-          "Microwave",
-          "Cooking basics",
-          "Crockery and cutlery",
-          "Freezer",
-          "Dishwasher",
-          "Gas cooker",
-          "Single oven",
-          "Kettle",
-          "Wine glasses",
-          "Toaster",
-          "Blender",
-          "Rice cooker",
-          "Dining table",
-          "Coffee",
-          "Waterfront",
-          "Lake access",
-          "Private entrance",
-          "Private patio or balcony",
-          "Private back garden – Fully fenced",
-          "Outdoor furniture",
-          "Outdoor dining area",
-          "Sun loungers",
-          "Free driveway parking on premises – 2 spaces",
-          "Private outdoor pool – available all year, open 24 hours",
-          "Private hot tub – available all year",
-          "Shared sauna",
-          "Lift",
-          "Shared gym nearby",
-          "Luggage drop-off allowed",
-          "Long-term stays allowed",
-          "Self check-in",
-          "Building staff",
-          "Housekeeping available from 09:00 to 17:00, every day"
-        ],
-        "notIncluded": [
-          "Essentials",
-          "Smoke alarm",
-          "Carbon monoxide alarm"
-        ],
-        "photos": [
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/4200a096-4d0b-46e6-a881-b582992038fe.jpeg",
-            "alt": "Exterior and pool"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/351374b9-6d6d-49ac-a5b6-012edc9f4bb6.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/929d9c19-feaf-4855-bbc7-3a10eca49351.jpeg",
-            "alt": "Patio and balcony"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/3c60461b-060d-45ed-a557-489dd89ebed5.jpeg",
-            "alt": "Backyard and pool"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/31a0a3c1-cfea-49c3-bc8d-a692adb956e0.jpeg",
-            "alt": "Exterior"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/8772bdba-814b-43f0-a299-8663aeae79de.jpeg",
-            "alt": "Bedroom and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/b9b9f182-c750-4277-af2b-6cb8d6e6272e.jpeg",
-            "alt": "Living room and dining room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1561404763544288044/original/a17e1969-3155-4d16-9463-13477577c6c7.jpeg",
-            "alt": "Dining room and living room"
-          }
-        ]
-      },
-      "4BHK Pet-friendly Villa": {
-        "propertyType": "Entire villa in Siolim",
-        "beds": 4,
-        "sleeping": [
-          "Bedroom 1: King bed",
-          "Bedroom 2: King bed",
-          "Bedroom 3: King bed",
-          "Bedroom 4: King bed"
-        ],
-        "highlights": [
-          "Private pool",
-          "Lift",
-          "Full kitchen, dining area and living room",
-          "Terrace and private patio or balcony",
-          "Self check-in; building staff and cleaning available during stay"
-        ],
-        "rules": [
-          "Up to 12 overnight guests",
-          "Pets allowed; one-time pet sanitation fee of ₹4,000 at check-in",
-          "Pets are not allowed in the pool; a ₹20,000 care charge applies if this is overlooked",
-          "No smoking",
-          "No parties or events",
-          "Commercial photography allowed"
-        ],
-        "amenities": [
-          "Hairdryer",
-          "Cleaning products",
-          "Vinci shampoo",
-          "Vinci conditioner",
-          "Vinci body soap",
-          "Hot water",
-          "Shower gel",
-          "Washing machine",
-          "Essentials",
-          "Hangers",
-          "Bed linen",
-          "Iron",
-          "Safe",
-          "Clothes storage",
-          "TV",
-          "Board games",
-          "Air conditioning",
-          "Ceiling fan",
-          "Exterior security cameras on property",
-          "Fire extinguisher",
-          "First aid kit",
-          "Wifi",
-          "Kitchen",
-          "Fridge",
-          "Microwave",
-          "Cooking basics",
-          "Crockery and cutlery",
-          "Kettle",
-          "Wine glasses",
-          "Toaster",
-          "Blender",
-          "Rice cooker",
-          "Private entrance",
-          "Private patio or balcony",
-          "Free parking on premises",
-          "Pool",
-          "Lift",
-          "Pets allowed",
-          "Long-term stays allowed",
-          "Self check-in",
-          "Building staff",
-          "Cleaning available during stay"
-        ],
-        "notIncluded": [
-          "Smoke alarm",
-          "Carbon monoxide alarm",
-          "Heating"
-        ],
-        "photos": [
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/eec82492-1721-46d2-8326-508fcdc2bcba.jpeg",
-            "alt": "Exterior and pool"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/976f78c0-45f5-4a6e-857d-e7c2d3c6dff7.jpeg",
-            "alt": "Exterior"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/7983577e-6738-4480-9a2b-f829953773a7.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/f9e08beb-c9c2-4621-a311-c1536a90ebc8.jpeg",
-            "alt": "Living room and dining room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/ce83dd77-e1ff-4734-9cf9-fe147de41b7f.jpeg",
-            "alt": "Living room and bedroom"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/e3039d72-f453-4800-8d55-18a29a8d1bac.jpeg",
-            "alt": "Exterior"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/0537ae5b-c1da-4f03-ba0b-46ec1db65e0f.jpeg",
-            "alt": "Dining room and living room"
-          },
-          {
-            "src": "https://a0.muscache.com/im/pictures/hosting/Hosting-1325082124967588435/original/875b95d0-1ff3-470a-91c8-a453796bf190.jpeg",
-            "alt": "Living room and bedroom"
-          }
-        ]
-      },
-      "The YG Manor": {
-        "propertyType": "Villa in Anjuna, Goa",
-        "beds": 4,
-        "checkIn": "2 pm",
-        "checkOut": "11 am",
-        "sleeping": [
-          "Bedroom 1 (ground floor): King bed, foldable mattress, ensuite",
-          "Bedroom 2 (first floor): King bed, foldable mattress, ensuite, balcony",
-          "Bedroom 3 (first floor): King bed, foldable mattress, ensuite, balcony",
-          "Bedroom 4 (second floor): King bed, foldable mattress, ensuite, balcony"
-        ],
-        "rules": [
-          "Up to 10 guests",
-          "Not pet-friendly",
-          "Smoking only in exterior areas",
-          "Keep noise down after 10 pm",
-          "No outside vendors",
-          "All-male groups: ₹10,000 security deposit",
-          "Kitchen use is ₹1,000 per day",
-          "Private pool 17 ft × 8 ft, 4.5 ft deep, open 8 am–10 pm",
-          "Gated community; caretaker 9 am–6 pm"
-        ],
-        "notes": [
-          "StayVista amount payable ₹2,71,192 for 23–27 Dec, 4 rooms, including tax, after a 20% discount. All 4 rooms were free on 27 Nov 2026."
-        ],
-        "photos": [
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-2684fa.jpg", "alt": "Exterior" },
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-06c65b.jpeg", "alt": "Outdoors" },
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-a3dd24.jpg", "alt": "The YG Manor" },
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-88a525.jpg", "alt": "The YG Manor" },
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-9a6c0b.jpg", "alt": "The YG Manor" },
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-610793.jpg", "alt": "The YG Manor" },
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-3b7c03.jpg", "alt": "The YG Manor" },
-          { "src": "https://img.vistarooms.com/gallery/the-yg-manor-ac8208.jpg", "alt": "The YG Manor" }
-        ]
-      },
-      "Villa Amethyst": {
-        "propertyType": "Villa in Saligao, Goa",
-        "beds": 4,
-        "checkIn": "2 pm",
-        "checkOut": "11 am",
-        "sleeping": [
-          "Bedroom 1 (ground floor): Queen bed, garden view, ensuite",
-          "Bedroom 2 (first floor): Queen bed, balcony and pool view, ensuite with bathtub",
-          "Bedroom 3 (first floor): Queen bed, balcony, ensuite",
-          "Bedroom 4 (first floor): Queen bed, balcony, ensuite"
-        ],
-        "rules": [
-          "Up to 12 guests",
-          "The pool is shared with another villa, 4.5 ft deep",
-          "Private jacuzzi on the terrace",
-          "Not pet-friendly",
-          "All-male groups only if everyone is over 30",
-          "Smoking only in exterior areas",
-          "Keep noise down after 10 pm",
-          "Kitchen is included for guest cooking"
-        ],
-        "notes": [
-          "StayVista amount payable ₹2,17,073 for 23–27 Dec, 4 rooms, including tax, after a 20% discount. All 4 rooms were free on 27 Nov 2026."
-        ],
-        "photos": [
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-1d5ed9.jpg", "alt": "Swimming pool" },
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-0a678a.jpg", "alt": "View" },
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-b95efd.jpg", "alt": "Outdoor fireplace" },
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-f9e15a.jpg", "alt": "Garden" },
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-15cab5.jpg", "alt": "Sitting area" },
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-367649.jpg", "alt": "Living room" },
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-6c7ec5.jpg", "alt": "Dining area" },
-          { "src": "https://img.vistarooms.com/gallery/villa-amethyst-c8150f.jpg", "alt": "Bedroom" }
-        ]
-      },
-      "Casa De Sai": {
-        "propertyType": "Villa in Assagao, Goa",
-        "beds": 4,
-        "checkIn": "2 pm",
-        "checkOut": "11 am",
-        "sleeping": [
-          "Bedroom 1 (first floor): bed, foldable bed, ensuite, balcony",
-          "Bedroom 2 (first floor): bed, ensuite, balcony",
-          "Bedroom 3 (second floor): bed, ensuite, balcony",
-          "Bedroom 4 (second floor): bed, foldable bed, ensuite with bathtub, balcony"
-        ],
-        "rules": [
-          "Up to 10 guests",
-          "Not pet-friendly",
-          "Private pool 20 ft × 8 ft, 4.5 ft deep, open 8 am–10 pm, with loungers",
-          "Kitchen is for reheating only",
-          "All-male groups: ₹15,000 security deposit",
-          "Smoking only in exterior areas",
-          "Keep noise down after 10 pm",
-          "No outside vendors",
-          "Standalone house; caretaker 9:30 am–6:30 pm"
-        ],
-        "notes": [
-          "StayVista amount payable ₹2,57,667 for 23–27 Dec, 4 rooms, including tax, after a 20% discount. All 4 rooms were free on 27 Nov 2026."
-        ],
-        "photos": [
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-2de49a.jpg", "alt": "Swimming pool" },
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-bc9d75.jpg", "alt": "Living room" },
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-67f7e8.jpg", "alt": "Bedroom" },
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-7e9610.jpg", "alt": "Casa De Sai" },
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-e05247.jpg", "alt": "Bathroom" },
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-555fb8.jpg", "alt": "Balcony" },
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-4f4fe6.jpg", "alt": "Dining area" },
-          { "src": "https://img.vistarooms.com/gallery/casa-de-sai-40329c.jpg", "alt": "Bedroom" }
-        ]
-      },
-      "Casa Joe": {
-        "propertyType": "Villa in Vagator, Goa",
-        "beds": 3,
-        "checkIn": "2 pm",
-        "checkOut": "11 am",
-        "sleeping": [
-          "Bedroom 1 (ground floor): bed, rollaway bed, ensuite, balcony",
-          "Bedroom 2 (first floor): bed, rollaway bed, TV, ensuite, balcony",
-          "Bedroom 3 (second floor): bed, ensuite",
-          "3 ensuite bathrooms and 1 shared bathroom; one has a bathtub"
-        ],
-        "rules": [
-          "Up to 8 guests",
-          "Pets allowed",
-          "Private pool about 25 ft × 8 ft, 4 ft deep, open 8 am–10 pm",
-          "Complimentary e-cycles",
-          "All-male groups: ₹20,000 security deposit",
-          "Smoking only in exterior areas",
-          "Keep noise down after 10 pm",
-          "Gated community; caretaker 8 am–8 pm"
-        ],
-        "notes": [
-          "StayVista amount payable ₹2,44,366 for 23–27 Dec, 3 rooms, including tax, after a 20% discount. All 3 rooms were free on 27 Nov 2026."
-        ],
-        "photos": [
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-f603c5.jpg", "alt": "Exterior" },
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-6e78ad.jpg", "alt": "Swimming pool" },
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-be9ff7.jpg", "alt": "Living room" },
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-375df0.jpg", "alt": "Balcony" },
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-e77979.jpg", "alt": "Games" },
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-35fa23.jpg", "alt": "Bedroom" },
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-c87a48.jpg", "alt": "Bathroom" },
-          { "src": "https://img.vistarooms.com/gallery/casa-joe-8d552a.jpg", "alt": "Bathtub" }
-        ]
-      }
-    };
-
     function esc(s) {
       return String(s)
         .replace(/&/g, "&amp;")
@@ -2361,275 +1063,49 @@
         .replace(/"/g, "&quot;");
     }
 
-    function detailsOf(p) {
-      return listingDetails[p.name] || { photos: [] };
+    function dayRideCost(day) {
+      const cars = clampFleet(carCounts[day]) || 0;
+      const drivers = clampFleet(driverCounts[day]) || 0;
+      const carCost = rates.cars.slice(0, cars).reduce((sum, price) => sum + price, 0);
+      const driverCost = drivers * rates.driver;
+      return { cars, drivers, carCost, driverCost, total: carCost + driverCost };
     }
 
-    let selectedVilla = 0;
-    let selectedPhoto = 0;
-
-    function scrollStripHorizontally(strip, active) {
-      if (!strip || !active) return;
-      const pad = 12;
-      const left = active.offsetLeft;
-      const right = left + active.offsetWidth;
-      if (left < strip.scrollLeft + pad) {
-        strip.scrollTo({ left: Math.max(0, left - pad), behavior: "smooth" });
-      } else if (right > strip.scrollLeft + strip.clientWidth - pad) {
-        strip.scrollTo({ left: right - strip.clientWidth + pad, behavior: "smooth" });
+    function splitExact(total, exact) {
+      const base = exact.map((x) => Math.floor(x + 1e-9));
+      let left = total - base.reduce((sum, n) => sum + n, 0);
+      const order = exact
+        .map((x, i) => ({ i, frac: x - Math.floor(x + 1e-9) }))
+        .sort((a, b) => b.frac - a.frac || a.i - b.i);
+      for (let k = 0; k < order.length && left > 0; k++) {
+        base[order[k].i] += 1;
+        left -= 1;
       }
+      return base;
     }
-
-    function currentVilla() {
-      return pricedProperties[selectedVilla];
-    }
-
-    function currentPhotos() {
-      return detailsOf(currentVilla()).photos || [];
-    }
-
-    function selectVilla(index, photoIndex) {
-      const villaChanged = index !== selectedVilla;
-      selectedVilla = index;
-      selectedPhoto = photoIndex == null ? 0 : photoIndex;
-      const photos = currentPhotos();
-      if (selectedPhoto < 0) selectedPhoto = Math.max(photos.length - 1, 0);
-      if (selectedPhoto >= photos.length) selectedPhoto = 0;
-      if (villaChanged) renderGallery();
-      else updatePhotoStage();
-    }
-
-    function stepPhoto(delta) {
-      const photos = currentPhotos();
-      if (!photos.length) return;
-      selectVilla(selectedVilla, (selectedPhoto + delta + photos.length) % photos.length);
-    }
-
-    function updatePhotoStage() {
-      const p = currentVilla();
-      const photos = currentPhotos();
-      const main = document.getElementById("gallery-main");
-      const prev = document.getElementById("photo-prev");
-      const next = document.getElementById("photo-next");
-      const count = document.getElementById("photo-count");
-      const photoStrip = document.getElementById("photo-strip");
-
-      if (!photos.length) {
-        main.removeAttribute("src");
-        main.alt = "No listing photos found for this villa";
-        prev.hidden = true;
-        next.hidden = true;
-        count.textContent = "";
-        photoStrip.innerHTML = "";
-        return;
-      }
-
-      const shot = photos[selectedPhoto];
-      main.src = shot.src;
-      main.alt = shot.alt || p.name;
-      main.loading = selectedPhoto === 0 ? "eager" : "lazy";
-      prev.hidden = photos.length < 2;
-      next.hidden = photos.length < 2;
-      count.textContent = photos.length > 1 ? `${selectedPhoto + 1} / ${photos.length}` : "";
-
-      const existing = photoStrip.querySelectorAll(".photo-thumb");
-      if (existing.length === photos.length) {
-        existing.forEach((btn, i) => {
-          btn.setAttribute("aria-pressed", i === selectedPhoto ? "true" : "false");
-        });
-      } else {
-        photoStrip.innerHTML = photos.map((photo, i) => `
-          <button type="button" class="photo-thumb" aria-pressed="${i === selectedPhoto ? "true" : "false"}" aria-label="${esc(photo.alt || "Photo " + (i + 1))}" data-photo="${i}">
-            <img src="${esc(photo.src)}" alt="" loading="lazy" width="120" height="80">
-          </button>
-        `).join("");
-        photoStrip.querySelectorAll(".photo-thumb").forEach((btn) => {
-          btn.addEventListener("click", () => selectVilla(selectedVilla, Number(btn.dataset.photo)));
-        });
-      }
-      scrollStripHorizontally(photoStrip, photoStrip.querySelector(".photo-thumb[aria-pressed='true']"));
-    }
-
-    function renderGallery() {
-      const p = currentVilla();
-      const d = detailsOf(p);
-      const photos = d.photos || [];
-      const strip = document.getElementById("villa-strip");
-      strip.innerHTML = pricedProperties.map((item, i) => {
-        const shot = (detailsOf(item).photos || [])[0];
-        const src = shot ? shot.src : "";
-        return `
-          <button type="button" class="villa-thumb" role="tab" id="villa-tab-${i}" aria-selected="${i === selectedVilla ? "true" : "false"}" aria-pressed="${i === selectedVilla ? "true" : "false"}" aria-controls="gallery-stage" data-villa="${i}">
-            ${src ? `<img src="${esc(src)}" alt="" loading="lazy" width="200" height="130">` : ""}
-            <span class="villa-thumb-meta">
-              <span class="villa-thumb-name">${esc(item.name)}</span>
-              <span class="villa-thumb-price">${item.total == null ? esc(item.availability || "No quote") : inr(item.total)}</span>
-            </span>
-          </button>
-        `;
-      }).join("");
-      strip.querySelectorAll(".villa-thumb").forEach((btn) => {
-        btn.addEventListener("click", () => selectVilla(Number(btn.dataset.villa), 0));
-      });
-      scrollStripHorizontally(strip, strip.querySelector(".villa-thumb[aria-pressed='true']"));
-
-      const photoStrip = document.getElementById("photo-strip");
-      photoStrip.innerHTML = photos.map((photo, i) => `
-        <button type="button" class="photo-thumb" aria-pressed="${i === selectedPhoto ? "true" : "false"}" aria-label="${esc(photo.alt || "Photo " + (i + 1))}" data-photo="${i}">
-          <img src="${esc(photo.src)}" alt="" loading="lazy" width="120" height="80">
-        </button>
-      `).join("");
-      photoStrip.querySelectorAll(".photo-thumb").forEach((btn) => {
-        btn.addEventListener("click", () => selectVilla(selectedVilla, Number(btn.dataset.photo)));
-      });
-      updatePhotoStage();
-
-      const bathsLabel = p.baths === 1 ? "1 bathroom" : `${p.baths} bathrooms`;
-      const bedLabel = p.bedrooms === 1 ? "1 bedroom" : `${p.bedrooms} bedrooms`;
-      const beds = d.beds;
-      const facts = [
-        d.propertyType || p.area,
-        `Sleeps ${p.sleeps}`,
-        bedLabel,
-        beds ? (beds === 1 ? "1 bed" : `${beds} beds`) : "",
-        bathsLabel,
-        p.pool,
-        p.rating != null ? `${ratingOf(p)}` : ""
-      ].filter(Boolean);
-
-      const checkBits = [];
-      if (d.checkIn) checkBits.push(`Check-in ${d.checkIn}`);
-      if (d.checkOut) checkBits.push(`Check-out ${d.checkOut}`);
-
-      function listBlock(title, items, cls) {
-        if (!items || !items.length) return "";
-        const lis = items.map((item) => `<li>${esc(item)}</li>`).join("");
-        const ulClass = cls ? ` class="${cls}"` : "";
-        return `<div class="detail-block"><h4>${esc(title)}</h4><ul${ulClass}>${lis}</ul></div>`;
-      }
-
-      document.getElementById("villa-details").innerHTML = `
-        <div class="villa-info">
-          <h3>${esc(p.name)}</h3>
-          <p class="villa-price">${villaPriceHtml(p)}</p>
-          <a class="villa-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open listing</a>
-          <div class="fact-row">${facts.map((f) => `<span class="fact">${esc(f)}</span>`).join("")}</div>
-          ${checkBits.length ? `<p class="note">${esc(checkBits.join(" · "))}.</p>` : ""}
-          ${listBlock("Sleeping arrangements", d.sleeping)}
-          ${listBlock("House rules", d.rules)}
-          ${listBlock("Good to know", d.notes)}
-        </div>
-        <div class="villa-pays" aria-labelledby="villa-pays-heading">
-          ${paysMarkup(selectedVilla)}
-        </div>
-      `;
-      const detailsEl = document.getElementById("villa-details");
-      const paysEl = detailsEl.querySelector(".villa-pays");
-      if (paysEl) paysEl.hidden = detailsEl.classList.contains("pays-hidden");
-    }
-
-    document.getElementById("photo-prev").addEventListener("click", () => stepPhoto(-1));
-    document.getElementById("photo-next").addEventListener("click", () => stepPhoto(1));
-    document.getElementById("gallery-stage").addEventListener("keydown", (event) => {
-      if (event.key === "ArrowLeft") { event.preventDefault(); stepPhoto(-1); }
-      if (event.key === "ArrowRight") { event.preventDefault(); stepPhoto(1); }
-    });
-    document.getElementById("gallery-stage").setAttribute("tabindex", "0");
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "p" && event.key !== "P") return;
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      const tag = event.target && event.target.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      const details = document.getElementById("villa-details");
-      details.classList.toggle("pays-hidden");
-      const pays = details.querySelector(".villa-pays");
-      if (pays) pays.hidden = details.classList.contains("pays-hidden");
-    });
 
     function transportBill() {
-      const carDays = activeCarDays();
-      const rows = guests.filter(hasStay).map((g) => ({ g, days: 0, exact: 0 }));
+      const exact = guests.map(() => 0);
+      let total = 0;
       let carTotal = 0;
       let driverTotal = 0;
-      for (const day of carDays) {
-        const present = rows.filter((row) => inGoaOn(row.g, day));
-        if (!present.length) continue;
-        const cars = rates.cars.reduce((sum, price) => sum + price, 0);
-        const drivers = driverCounts[day] || 0;
-        const driver = drivers * rates.driver;
-        carTotal += cars;
-        driverTotal += driver;
-        const share = (cars + driver) / present.length;
-        for (const row of present) {
-          row.days += 1;
-          row.exact += share;
+      const unsplit = [];
+      for (const day of timelineDays) {
+        const cost = dayRideCost(day);
+        if (!cost.total) continue;
+        const present = [];
+        guests.forEach((g, i) => { if (inGoaOn(g, day)) present.push(i); });
+        if (!present.length) {
+          unsplit.push({ day, total: cost.total });
+          continue;
         }
+        total += cost.total;
+        carTotal += cost.carCost;
+        driverTotal += cost.driverCost;
+        const share = cost.total / present.length;
+        for (const i of present) exact[i] += share;
       }
-      const amounts = rows.map((row) => ({ ...row, amount: Math.round(row.exact) }));
-      const rounded = amounts.reduce((sum, row) => sum + row.amount, 0);
-      return { amounts, carDays, carTotal, driverTotal, grand: carTotal + driverTotal, rounded };
-    }
-
-    function renderTransport() {
-      const bill = transportBill();
-      const carDays = bill.carDays;
-      document.getElementById("cars-lede").textContent = carDays.length
-        ? "Two cars on every day someone is in Goa except 27 Dec. Prices are per day. Pick how many drivers for each day — up to one per car. That day’s cars and drivers are split equally among the people there."
-        : "Add someone on the chart to split the cars and drivers.";
-
-      document.querySelector(".driver-bar").hidden = !carDays.length;
-      const group = document.getElementById("driver-days");
-      group.innerHTML = carDays.map((d) => {
-        const count = driverCounts[d] || 0;
-        const options = [0, 1, 2].map((n) => {
-          const label = n === 0 ? "No driver" : n === 1 ? "1 driver" : "2 drivers";
-          return `<option value="${n}"${n === count ? " selected" : ""}>${label}</option>`;
-        }).join("");
-        return `
-          <label class="day-driver${count ? " has-driver" : ""}">
-            <span class="dow">${weekday(d)}</span>
-            <span class="num">${d}</span>
-            <select data-day="${d}" aria-label="Drivers on ${formatDayLong(d)}">${options}</select>
-          </label>
-        `;
-      }).join("");
-      group.querySelectorAll("select").forEach((sel) => {
-        sel.addEventListener("change", () => {
-          driverCounts[Number(sel.dataset.day)] = Number(sel.value);
-          saveDriverCounts();
-          renderTransport();
-        });
-      });
-
-      const body = document.querySelector("#cars-table tbody");
-      body.innerHTML = bill.amounts.map(({ g, days: here, amount }) => `
-        <tr>
-          <td class="name-cell">${esc(g.name)}</td>
-          <td class="num">${here}</td>
-          <td class="num">${inr(amount)}</td>
-        </tr>
-      `).join("");
-
-      document.getElementById("cars-total").textContent = inr(bill.grand);
-
-      const driverShifts = carDays.reduce((sum, day) => sum + (driverCounts[day] || 0), 0);
-      const drift = bill.rounded - bill.grand;
-      const driftNote = drift === 0
-        ? ""
-        : ` Rounded shares come to ${inr(bill.rounded)}, ${inr(Math.abs(drift))} ${drift > 0 ? "over" : "under"} the total, because amounts are rounded to the nearest rupee.`;
-      const driverBit = !carDays.length
-        ? ""
-        : driverShifts === 0
-          ? "No drivers selected."
-          : `${driverShifts} driver-${driverShifts === 1 ? "day" : "days"} add ${inr(bill.driverTotal)}.`;
-      const [carA, carB] = rates.cars;
-      const carFormula = carA === carB
-        ? `${CAR_COUNT} × ${inr(carA)} × ${carDays.length} days`
-        : `${inr(carA)} + ${inr(carB)} a day, for ${carDays.length} days`;
-      document.getElementById("cars-note").textContent = carDays.length
-        ? `Cars are ${inr(bill.carTotal)} (${carFormula}). ${driverBit}${driftNote}`
-        : "Nobody is on the trip, so the cars are not split.";
+      return { amounts: splitExact(total, exact), total, carTotal, driverTotal, unsplit };
     }
 
     function readRatesFromInputs() {
@@ -2640,7 +1116,7 @@
       if (rates.cars[0] === car0 && rates.cars[1] === car1 && rates.driver === driver) return;
       rates = { cars: [car0, car1], driver };
       saveRates();
-      renderTransport();
+      paintShares();
     }
 
     function fillRateInputs() {
@@ -2658,10 +1134,6 @@
         readRatesFromInputs();
       });
     }
-
-    document.getElementById("driver-none").addEventListener("click", () => setAllDrivers(0));
-    document.getElementById("driver-one").addEventListener("click", () => setAllDrivers(1));
-    document.getElementById("driver-both").addEventListener("click", () => setAllDrivers(2));
 
     function renderStats() {
       const coming = guests.filter(hasStay).length;
@@ -2697,12 +1169,23 @@
     function renderGantt() {
       const gantt = document.getElementById("gantt");
       gantt.style.setProperty("--cols", String(timelineDays.length));
-      const headDays = timelineDays.map((d) => `
+      const headDays = timelineDays.map((d) => {
+        const ride = dayRideCost(d);
+        const options = (kind, value) => [0, 1, 2].map((n) => `<option value="${n}"${n === value ? " selected" : ""}>${n}</option>`).join("");
+        return `
         <div class="day-h ${cellClass(d)}" data-day="${d}">
           <span class="dow">${weekday(d)}</span>
           <span class="num">${d}</span>
-        </div>
-      `).join("");
+          <span class="day-fleet">
+            <label>Cars
+              <select data-fleet="cars" data-day="${d}" data-on="${ride.cars ? "true" : "false"}" aria-label="Cars on ${formatDayLong(d)}">${options("cars", ride.cars)}</select>
+            </label>
+            <label>Driver
+              <select data-fleet="drivers" data-day="${d}" data-on="${ride.drivers ? "true" : "false"}" aria-label="Drivers on ${formatDayLong(d)}">${options("drivers", ride.drivers)}</select>
+            </label>
+          </span>
+        </div>`;
+      }).join("");
 
       const rows = guests.map((g, index) => {
         const cells = timelineDays.map((d) => `<div class="gantt-cell ${cellClass(d)}" data-day="${d}"></div>`).join("");
@@ -2747,30 +1230,46 @@
     }
 
     function paintShares() {
-      const bill = stayBill();
+      const stay = stayBill();
+      const ride = transportBill();
       guests.forEach((g, index) => {
         const el = document.querySelector(`#gantt .gantt-row[data-index="${index}"] .who-pay`);
         if (!el) return;
-        const covered = bill.weights[index];
-        const amount = bill.amounts[index];
-        if (!hasStay(g) || villaTotal == null) {
+        if (!hasStay(g) || (villaTotal == null && !ride.total)) {
           el.textContent = "";
+          el.removeAttribute("title");
           el.hidden = true;
           return;
         }
+        const property = villaTotal == null ? 0 : stay.amounts[index];
+        const transport = ride.amounts[index];
         el.hidden = false;
-        el.textContent = covered ? inr(amount) : "₹0";
+        el.textContent = inr(property + transport);
+        const bits = [];
+        if (villaTotal != null) bits.push(`Property ${inr(property)}`);
+        bits.push(`Cars and drivers ${inr(transport)}`);
+        el.title = bits.join(" · ");
       });
       const note = document.getElementById("stay-split-note");
+      const parts = [];
       if (villaTotal == null) {
-        note.textContent = "Type a property total to see what each person pays. Shares follow the nights each person overlaps with 23–27 Dec.";
-        return;
+        parts.push("Type a property total to include the villa");
+      } else if (!stay.nights) {
+        parts.push(`${inr(villaTotal)} is not split, because nobody overlaps 23–27 Dec`);
+      } else {
+        parts.push(`${inr(villaTotal)} for the property across ${stay.nights} person-nights inside 23–27 Dec`);
       }
-      if (!bill.nights) {
-        note.textContent = "Nobody overlaps the 23–27 Dec booking, so this total is not split.";
-        return;
+      if (ride.total) {
+        parts.push(`${inr(ride.carTotal)} for cars and ${inr(ride.driverTotal)} for drivers, split among the people there each day`);
+      } else {
+        parts.push("Set cars or drivers on a day to add them");
       }
-      note.textContent = `${inr(villaTotal)} split across ${bill.nights} person-nights inside 23–27 Dec. Nights outside that booking are not charged.`;
+      if (ride.unsplit.length) {
+        const days = ride.unsplit.map((item) => formatDay(item.day)).join(", ");
+        const leftover = ride.unsplit.reduce((sum, item) => sum + item.total, 0);
+        parts.push(`${inr(leftover)} on ${days} has nobody there, so it is left out`);
+      }
+      note.textContent = parts.join(". ") + ".";
     }
 
     function paintGuest(index) {
@@ -2788,7 +1287,7 @@
     }
 
     function paintPeak() {
-      document.querySelectorAll("#gantt [data-day]").forEach((el) => {
+      document.querySelectorAll("#gantt .day-h, #gantt .gantt-cell").forEach((el) => {
         const day = Number(el.dataset.day);
         const base = el.classList.contains("day-h") ? "day-h" : "gantt-cell";
         el.className = `${base} ${cellClass(day)}`.trim();
@@ -2799,8 +1298,6 @@
 
     function refreshMoney() {
       renderStats();
-      renderTransport();
-      refreshVillaMoney();
       paintShares();
     }
 
@@ -2865,6 +1362,18 @@
 
     let dragStay = null;
     const ganttEl = document.getElementById("gantt");
+    ganttEl.addEventListener("change", (event) => {
+      const sel = event.target.closest("select[data-fleet]");
+      if (!sel) return;
+      const day = Number(sel.dataset.day);
+      const n = clampFleet(Number(sel.value));
+      if (n == null) return;
+      if (sel.dataset.fleet === "cars") carCounts[day] = n;
+      else driverCounts[day] = n;
+      sel.dataset.on = n > 0 ? "true" : "false";
+      saveFleet();
+      paintShares();
+    });
     ganttEl.addEventListener("pointerdown", (event) => {
       const handle = event.target.closest(".handle");
       if (!handle) return;
@@ -2905,135 +1414,6 @@
       nudgeStay(Number(handle.dataset.index), handle.dataset.edge, event.key === "ArrowRight" ? 1 : -1);
     });
 
-    function outsideNights(person) {
-      if (!hasStay(person)) return [];
-      const missed = [];
-      for (let d = person.arrive; d < person.leave; d++) {
-        if (d < BOOKING.arrive || d >= BOOKING.leave) missed.push(d);
-      }
-      return missed;
-    }
-
-    function villaPriceHtml(p) {
-      if (p.total == null) return esc(p.availability || "No quote");
-      if (p.rate == null) return inr(p.total);
-      return `${inr(p.total)} <span class="muted">· ${inr(p.rate)} per person-night</span>`;
-    }
-
-    function refreshVillaMoney() {
-      const price = document.querySelector("#villa-details .villa-price");
-      if (!price) return;
-      const p = currentVilla();
-      price.innerHTML = villaPriceHtml(p);
-      const pays = document.querySelector("#villa-details .villa-pays");
-      if (!pays) return;
-      pays.innerHTML = paysMarkup(selectedVilla);
-      pays.hidden = document.getElementById("villa-details").classList.contains("pays-hidden");
-    }
-
-    function nightSpan(list) {
-      if (!list.length) return "";
-      const ranges = [];
-      let start = list[0];
-      let end = list[0];
-      for (const day of list.slice(1)) {
-        if (day === end + 1) end = day;
-        else {
-          ranges.push([start, end]);
-          start = end = day;
-        }
-      }
-      ranges.push([start, end]);
-      return ranges.map(([a, b]) => a === b ? formatDay(a) : `${a}–${b} Dec`).join(" and ");
-    }
-
-    function paysMarkup(index) {
-      const p = pricedProperties[index];
-      if (p.total == null) {
-        const why = p.available === false
-          ? "The Blue Kite calendar blocks this villa through 23 Dec, so check-in on 23 Dec is not open."
-          : "This listing did not show up in Airbnb search for 23–27 Dec with 8 guests, so there is no current total.";
-        return `
-          <h3 id="villa-pays-heading">What each person pays</h3>
-          <p class="note">${esc(why)}</p>
-        `;
-      }
-      if (!personNights) {
-        return `
-          <h3 id="villa-pays-heading">What each person pays</h3>
-          <p class="note">Nobody is staying during the 23–27 Dec booking, so the villa total is not split.</p>
-        `;
-      }
-      const payers = guests.filter((g) => coveredNights(g) > 0);
-      const rows = payers.map((g) => {
-        const covered = coveredNights(g);
-        const amount = Math.round(covered * p.rate);
-        return { g, covered, amount };
-      });
-      const totalRounded = rows.reduce((sum, r) => sum + r.amount, 0);
-      const drift = totalRounded - p.total;
-      const driftNote = drift === 0
-        ? ""
-        : ` Rounded shares come to ${inr(totalRounded)}, ${inr(Math.abs(drift))} ${drift > 0 ? "over" : "under"} the listing, because amounts are rounded to the nearest rupee.`;
-
-      const uncoveredPeople = payers.filter((g) => outsideNights(g).length);
-      const skipped = guests.filter((g) => hasStay(g) && coveredNights(g) === 0);
-      let note = "";
-      if (uncoveredPeople.length) {
-        const bits = uncoveredPeople.map((g) => {
-          const missed = outsideNights(g);
-          const covered = coveredNights(g);
-          const who = g.name.split(" ")[0];
-          return `${g.name}'s ${missed.length === 1 ? "night" : "nights"} of ${nightSpan(missed)} ${missed.length === 1 ? "is" : "are"} outside the 23–27 Dec booking, so ${who} is charged for ${covered} nights, not ${nightsOf(g)}`;
-        });
-        note = bits.join(". ") + ".";
-      }
-      if (skipped.length) {
-        const names = skipped.map((g) => g.name).join(" and ");
-        const verb = skipped.length === 1 ? "has" : "have";
-        note += `${note ? " " : ""}${names} ${verb} no nights in the 23–27 Dec booking, so they are left out of this split.`;
-      }
-      note += driftNote;
-
-      const warn = busiest.count > p.sleeps
-        ? `<div class="warn" data-show="true" role="status">This villa sleeps ${p.sleeps}, but ${busiest.count} people are staying on ${formatDayLong(busiest.day)}.</div>`
-        : "";
-
-      const body = rows.map(({ g, covered, amount }) => `
-        <tr>
-          <td class="name-cell">${esc(g.name)}</td>
-          <td class="num">${covered}</td>
-          <td class="num">${inr(amount)}</td>
-        </tr>
-      `).join("");
-
-      return `
-        <h3 id="villa-pays-heading">What each person pays</h3>
-        <p class="rate-chip">${inr(p.rate)} per person-night · ${personNights} person-nights</p>
-        ${warn}
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th class="num">Covered nights</th>
-                <th class="num">Amount</th>
-              </tr>
-            </thead>
-            <tbody>${body}</tbody>
-            <tfoot>
-              <tr>
-                <td>Total</td>
-                <td class="num">${personNights}</td>
-                <td class="num">${inr(p.total)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        ${note ? `<p class="note">${esc(note)}</p>` : ""}
-      `;
-    }
-
     function readVillaTotal() {
       const input = document.getElementById("villa-total");
       if (input.value.trim() === "") {
@@ -3067,8 +1447,6 @@
 
     renderStats();
     renderGantt();
-    renderTransport();
-    renderGallery();
   </script>
 </body>
 </html>
