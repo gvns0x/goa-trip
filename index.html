@@ -180,7 +180,7 @@
 
     /* Timeline */
     .gantt {
-      --name-col: 12.4rem;
+      --name-col: 13.2rem;
       --cols: 9;
       min-width: calc(var(--name-col) + var(--cols) * 2.7rem);
     }
@@ -234,6 +234,16 @@
       color: var(--ink-soft);
       white-space: nowrap;
     }
+
+    .who-pay {
+      font-size: 0.72rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .who-pay[hidden] { display: none; }
 
     .gantt-row.is-out .pip { opacity: 0.35; }
     .gantt-row.is-out .who-name { color: var(--ink-soft); }
@@ -587,25 +597,15 @@
     }
 
     td { font-size: 0.95rem; }
-    #props-table td, #props-table th,
     .villa-pays td, .villa-pays th { white-space: nowrap; }
-    #props-table { min-width: 52rem; }
     td.num, th.num { text-align: right; }
     tr:last-child td { border-bottom: 0; }
     tbody tr:hover td { background: var(--bg-warm); }
 
     .name-cell { font-weight: 600; white-space: nowrap; }
     .muted { color: var(--ink-soft); }
-    .sub {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 400;
-      color: var(--ink-soft);
-    }
 
-    /* Properties + pays */
-    .prop-name { font-weight: 650; }
-    .sleeps-tight { color: var(--warn-ink); font-weight: 650; }
+    .stay-note { margin: -0.15rem 0 1rem; }
 
     .toolbar {
       display: flex;
@@ -1002,7 +1002,7 @@
       .day-driver:hover,
       .text-btn:hover,
       .stay-btn:hover { border-color: var(--accent); color: var(--ink); }
-      .gantt { --name-col: 11.2rem; }
+      .gantt { --name-col: 12rem; }
       .stay-long { display: none; }
       .stay-short { display: inline; }
       .stay-btn { min-width: 1.7rem; padding-inline: 0.35rem; }
@@ -1027,7 +1027,13 @@
 
     <section aria-labelledby="timeline-heading">
       <h2 id="timeline-heading">Who is there when</h2>
-      <p class="lede">Drag either end of a bar to set check-in and check-out, from 19 Dec through 27 Dec. Remove a bar to leave someone out of the splits, or add one if they are coming. The villa booking is still the nights of 23–27 Dec.</p>
+      <p class="lede">Drag either end of a bar to set check-in and check-out, from 19 Dec through 27 Dec. Remove a bar to leave someone out of the splits, or add one if they are coming. Each person’s share of the property total follows the nights they overlap with the 23–27 Dec booking.</p>
+      <div class="rate-fields">
+        <label class="field rate-field">Property total
+          <span class="money-input"><span aria-hidden="true">₹</span><input id="villa-total" type="number" min="0" step="1" inputmode="numeric" aria-describedby="stay-split-note"></span>
+        </label>
+      </div>
+      <p class="note stay-note" id="stay-split-note"></p>
       <div class="panel scroll">
         <div class="gantt" id="gantt"></div>
       </div>
@@ -1092,27 +1098,6 @@
         </table>
       </div>
       <p class="note" id="cars-note"></p>
-    </section>
-
-    <section aria-labelledby="props-heading">
-      <h2 id="props-heading">Properties</h2>
-      <p class="lede">Quotes checked 27 Nov 2026 for 23–27 Dec, 4 nights, 8 guests. Sorted from cheapest to most expensive.</p>
-      <div class="panel scroll">
-        <table id="props-table">
-          <thead>
-            <tr>
-              <th>Property</th>
-              <th>Area</th>
-              <th>Layout</th>
-              <th class="num">Sleeps</th>
-              <th class="num">Rating</th>
-              <th class="num">Total</th>
-              <th class="num">Per person-night</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
     </section>
 
     <footer class="page-foot">
@@ -1298,6 +1283,7 @@
     const CAR_COUNT = 2;
     const DRIVER_STORAGE_KEY = "goa-trip-driver-counts";
     const RATES_STORAGE_KEY = "goa-trip-rates";
+    const VILLA_TOTAL_KEY = "goa-trip-villa-total";
 
     function hasStay(person) {
       return person.arrive != null && person.leave != null && person.leave > person.arrive;
@@ -1381,6 +1367,56 @@
       const n = Math.round(Number(input.value));
       if (!Number.isFinite(n) || n < 0) return null;
       return n;
+    }
+
+    function loadVillaTotal() {
+      try {
+        const raw = localStorage.getItem(VILLA_TOTAL_KEY);
+        if (raw == null || raw === "") return null;
+        const n = Math.round(Number(raw));
+        if (!Number.isFinite(n) || n < 0) return null;
+        return n;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    let villaTotal = loadVillaTotal();
+
+    function saveVillaTotal() {
+      try {
+        if (villaTotal == null) localStorage.removeItem(VILLA_TOTAL_KEY);
+        else localStorage.setItem(VILLA_TOTAL_KEY, String(villaTotal));
+      } catch (err) {
+        return;
+      }
+    }
+
+    function splitByWeights(total, weights) {
+      if (total == null) return weights.map(() => null);
+      const sum = weights.reduce((a, b) => a + b, 0);
+      if (!sum) return weights.map(() => 0);
+      const exact = weights.map((w) => (w * total) / sum);
+      const base = exact.map((x) => Math.floor(x));
+      let left = total - base.reduce((a, b) => a + b, 0);
+      const order = exact
+        .map((x, i) => ({ i, frac: x - Math.floor(x) }))
+        .sort((a, b) => b.frac - a.frac || a.i - b.i);
+      for (let k = 0; k < order.length && left > 0; k++) {
+        base[order[k].i] += 1;
+        left -= 1;
+      }
+      return base;
+    }
+
+    function stayBill() {
+      const weights = guests.map((g) => coveredNights(g));
+      const nights = weights.reduce((sum, n) => sum + n, 0);
+      return {
+        weights,
+        nights,
+        amounts: splitByWeights(villaTotal, weights)
+      };
     }
 
     function saveDriverCounts() {
@@ -1510,12 +1546,6 @@
         if (b.total == null) return -1;
         return a.total - b.total;
       });
-
-    function layoutOf(p) {
-      const bed = p.bedrooms === 1 ? "1 bedroom" : `${p.bedrooms} bedrooms`;
-      const bath = p.baths === 1 ? "1 bath" : `${p.baths} baths`;
-      return `${bed}, ${bath}, ${p.pool}`;
-    }
 
     function ratingOf(p) {
       const score = p.rating.toFixed(p.rating % 1 === 0 ? 1 : 2);
@@ -2693,6 +2723,7 @@
               <span class="who">
                 <span class="who-name">${esc(g.name)}</span>
                 <span class="who-when">${esc(when)}</span>
+                <span class="who-pay" hidden></span>
               </span>
               ${action}
             </div>
@@ -2712,6 +2743,34 @@
         ${rows}
       `;
       paintLegend();
+      paintShares();
+    }
+
+    function paintShares() {
+      const bill = stayBill();
+      guests.forEach((g, index) => {
+        const el = document.querySelector(`#gantt .gantt-row[data-index="${index}"] .who-pay`);
+        if (!el) return;
+        const covered = bill.weights[index];
+        const amount = bill.amounts[index];
+        if (!hasStay(g) || villaTotal == null) {
+          el.textContent = "";
+          el.hidden = true;
+          return;
+        }
+        el.hidden = false;
+        el.textContent = covered ? inr(amount) : "₹0";
+      });
+      const note = document.getElementById("stay-split-note");
+      if (villaTotal == null) {
+        note.textContent = "Type a property total to see what each person pays. Shares follow the nights each person overlaps with 23–27 Dec.";
+        return;
+      }
+      if (!bill.nights) {
+        note.textContent = "Nobody overlaps the 23–27 Dec booking, so this total is not split.";
+        return;
+      }
+      note.textContent = `${inr(villaTotal)} split across ${bill.nights} person-nights inside 23–27 Dec. Nights outside that booking are not charged.`;
     }
 
     function paintGuest(index) {
@@ -2740,9 +2799,9 @@
 
     function refreshMoney() {
       renderStats();
-      renderProperties();
       renderTransport();
       refreshVillaMoney();
+      paintShares();
     }
 
     function commitStay(index, arrive, leave) {
@@ -2845,24 +2904,6 @@
       event.preventDefault();
       nudgeStay(Number(handle.dataset.index), handle.dataset.edge, event.key === "ArrowRight" ? 1 : -1);
     });
-
-    function renderProperties() {
-      const body = document.querySelector("#props-table tbody");
-      body.innerHTML = pricedProperties.map((p) => `
-        <tr>
-          <td>
-            <a class="prop-name" href="${p.url}" target="_blank" rel="noopener noreferrer">${p.name}</a>
-            <span class="sub">${p.availability ? `${p.source} · ${p.availability}` : p.source}</span>
-          </td>
-          <td>${p.area}</td>
-          <td>${layoutOf(p)}</td>
-          <td class="num${busiest.count && p.sleeps < busiest.count ? " sleeps-tight" : ""}">${p.sleeps}</td>
-          <td class="num">${ratingOf(p)}</td>
-          <td class="num">${p.total == null ? "—" : inr(p.total)}</td>
-          <td class="num">${p.rate == null ? "—" : inr(p.rate)}</td>
-        </tr>
-      `).join("");
-    }
 
     function outsideNights(person) {
       if (!hasStay(person)) return [];
@@ -2993,10 +3034,40 @@
       `;
     }
 
+    function readVillaTotal() {
+      const input = document.getElementById("villa-total");
+      if (input.value.trim() === "") {
+        if (villaTotal == null) return;
+        villaTotal = null;
+        saveVillaTotal();
+        paintShares();
+        return;
+      }
+      const n = moneyValue(input);
+      if (n == null || villaTotal === n) return;
+      villaTotal = n;
+      saveVillaTotal();
+      paintShares();
+    }
+
+    function fillVillaTotal() {
+      const input = document.getElementById("villa-total");
+      input.value = villaTotal == null ? "" : String(villaTotal);
+    }
+
+    fillVillaTotal();
+    const villaTotalInput = document.getElementById("villa-total");
+    villaTotalInput.addEventListener("input", readVillaTotal);
+    villaTotalInput.addEventListener("change", () => {
+      if (villaTotalInput.value.trim() !== "" && moneyValue(villaTotalInput) == null) {
+        villaTotalInput.value = villaTotal == null ? "" : String(villaTotal);
+      }
+      readVillaTotal();
+    });
+
     renderStats();
     renderGantt();
     renderTransport();
-    renderProperties();
     renderGallery();
   </script>
 </body>
