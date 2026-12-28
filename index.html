@@ -794,7 +794,7 @@
       { name: "Sayoni", arrive: 23, leave: 25, color: "#d4724e" },
       { name: "Angad", arrive: 25, leave: 27, color: "#6d5a7c" }
     ];
-    const FIXED_VILLA_SHARES = { Prutha: 16000, Vaish: 16000, Rahul: 16000, Rachita: 16000 };
+    const FIXED_VILLA_SHARES = { Mansi: 16000, Prutha: 16000, Vaish: 16000, Rahul: 16000, Rachita: 16000 };
     const REMAINDER_GUEST = "João";
     const BASELINE_GUESTS = ["Mansi", "Prutha", "Rachita", "Rahul", "João", "Varnika", "Sayoni", "Angad"];
 
@@ -1274,7 +1274,7 @@
       } else if (!stay.nights) {
         parts.push(`${inr(villaTotal)} is not split, because nobody overlaps 23–27 Dec`);
       } else {
-        parts.push(`${inr(villaTotal)} for the property. Prutha, Vaish, Rahul, and Rachita pay ₹16,000 each. Mansi, Varnika, Sayoni, and Angad keep their night shares. João pays the remainder`);
+        parts.push(`${inr(villaTotal)} for the property. Mansi, Prutha, Vaish, Rahul, and Rachita pay ₹16,000 each. Varnika, Sayoni, and Angad keep their night shares. João pays the remainder`);
       }
       if (ride.total) {
         parts.push(`${inr(ride.carTotal)} for cars and ${inr(ride.driverTotal)} for drivers, split among the people there each day`);
