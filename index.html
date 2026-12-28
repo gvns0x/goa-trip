@@ -790,9 +790,13 @@
       { name: "Rahul", arrive: 23, leave: 27, color: "#3d5a80" },
       { name: "João", arrive: 23, leave: 27, color: "#c45c26" },
       { name: "Varnika", arrive: 23, leave: 27, color: "#1a7a75" },
+      { name: "Vaish", arrive: 23, leave: 27, color: "#c4a035" },
       { name: "Sayoni", arrive: 23, leave: 25, color: "#d4724e" },
       { name: "Angad", arrive: 25, leave: 27, color: "#6d5a7c" }
     ];
+    const FIXED_VILLA_SHARES = { Prutha: 16000, Vaish: 16000, Rahul: 16000, Rachita: 16000 };
+    const REMAINDER_GUEST = "João";
+    const BASELINE_GUESTS = ["Mansi", "Prutha", "Rachita", "Rahul", "João", "Varnika", "Sayoni", "Angad"];
 
     const timelineDays = [];
     for (let d = TIMELINE_START; d <= TIMELINE_END; d++) timelineDays.push(d);
@@ -941,11 +945,25 @@
     function stayBill() {
       const weights = guests.map((g) => coveredNights(g));
       const nights = weights.reduce((sum, n) => sum + n, 0);
-      return {
-        weights,
-        nights,
-        amounts: splitByWeights(villaTotal, weights)
-      };
+      if (villaTotal == null) {
+        return { weights, nights, amounts: weights.map(() => null) };
+      }
+      const baseline = splitByWeights(
+        villaTotal,
+        guests.map((g) => (BASELINE_GUESTS.includes(g.name) ? coveredNights(g) : 0))
+      );
+      const amounts = guests.map((g, index) => {
+        if (!hasStay(g)) return 0;
+        if (FIXED_VILLA_SHARES[g.name] != null) return FIXED_VILLA_SHARES[g.name];
+        if (g.name === REMAINDER_GUEST) return 0;
+        return baseline[index] || 0;
+      });
+      const remainderIndex = guests.findIndex((g) => g.name === REMAINDER_GUEST);
+      if (remainderIndex >= 0 && hasStay(guests[remainderIndex])) {
+        const others = amounts.reduce((sum, amount, index) => (index === remainderIndex ? sum : sum + amount), 0);
+        amounts[remainderIndex] = villaTotal - others;
+      }
+      return { weights, nights, amounts };
     }
 
     function loadStays() {
@@ -1256,7 +1274,7 @@
       } else if (!stay.nights) {
         parts.push(`${inr(villaTotal)} is not split, because nobody overlaps 23–27 Dec`);
       } else {
-        parts.push(`${inr(villaTotal)} for the property across ${stay.nights} person-nights inside 23–27 Dec`);
+        parts.push(`${inr(villaTotal)} for the property. Prutha, Vaish, Rahul, and Rachita pay ₹16,000 each. Mansi, Varnika, Sayoni, and Angad keep their night shares. João pays the remainder`);
       }
       if (ride.total) {
         parts.push(`${inr(ride.carTotal)} for cars and ${inr(ride.driverTotal)} for drivers, split among the people there each day`);
