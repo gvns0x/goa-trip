@@ -750,7 +750,7 @@
 
     <section aria-labelledby="timeline-heading">
       <h2 id="timeline-heading">Who is there when</h2>
-      <p class="lede">Drag either end of a bar to set check-in and check-out, from 19 Dec through 27 Dec. On each day, choose 0, 1, or 2 cars and the same for drivers. Each person’s amount is their share of the property plus their share of the cars and drivers on the days they are there.</p>
+      <p class="lede">Casa D'amaaya in Anjuna, 23–27 Dec. The Airbnb total is ₹1,43,228.76, rounded here to ₹1,43,229. Drag either end of a bar to set check-in and check-out. On each day, choose 0, 1, or 2 cars and the same for drivers. Each person’s amount is their share of the property plus their share of the cars and drivers on the days they are there.</p>
       <div class="rate-fields">
         <label class="field rate-field">Property total
           <span class="money-input"><span aria-hidden="true">₹</span><input id="villa-total" type="number" min="0" step="1" inputmode="numeric" aria-describedby="stay-split-note"></span>
@@ -780,21 +780,23 @@
     const TIMELINE_START = 19;
     const TIMELINE_END = 27;
     const BOOKING = { arrive: 23, leave: 27 };
-    const STAY_STORAGE_KEY = "goa-trip-stays-v2";
+    const STAY_STORAGE_KEY = "goa-trip-stays-v3";
     const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     const guests = [
-      { name: "João", arrive: 19, leave: 27, color: "#c45c26" },
-      { name: "Varnika", arrive: 19, leave: 27, color: "#1a7a75" },
-      { name: "Rahul", arrive: 19, leave: 27, color: "#3d5a80" },
-      { name: "Rachita", arrive: 19, leave: 27, color: "#7b4b94" },
       { name: "Mansi", arrive: 23, leave: 27, color: "#2d8a62" },
-      { name: "Vaish", arrive: 23, leave: 27, color: "#d4724e" },
       { name: "Prutha", arrive: 23, leave: 27, color: "#4a7c9b" },
-      { name: "Shubham", arrive: 25, leave: 27, color: "#6d5a7c" },
-      { name: "Simran Singh", arrive: null, leave: null, color: "#c4a035" },
-      { name: "Roma", arrive: null, leave: null, color: "#c45c6a" }
+      { name: "Rachita", arrive: 23, leave: 27, color: "#7b4b94" },
+      { name: "Rahul", arrive: 23, leave: 27, color: "#3d5a80" },
+      { name: "João", arrive: 23, leave: 27, color: "#c45c26" },
+      { name: "Varnika", arrive: 23, leave: 27, color: "#1a7a75" },
+      { name: "Vaish", arrive: 23, leave: 27, color: "#c4a035" },
+      { name: "Sayoni", arrive: 23, leave: 25, color: "#d4724e" },
+      { name: "Angad", arrive: 25, leave: 27, color: "#6d5a7c" }
     ];
+    const FIXED_VILLA_SHARES = { Mansi: 16000, Prutha: 16000, Vaish: 16000, Rahul: 16000, Rachita: 16000 };
+    const REMAINDER_GUEST = "João";
+    const BASELINE_GUESTS = ["Mansi", "Prutha", "Rachita", "Rahul", "João", "Varnika", "Sayoni", "Angad"];
 
     const timelineDays = [];
     for (let d = TIMELINE_START; d <= TIMELINE_END; d++) timelineDays.push(d);
@@ -805,6 +807,7 @@
     const FLEET_STORAGE_KEY = "goa-trip-day-fleet";
     const RATES_STORAGE_KEY = "goa-trip-rates";
     const VILLA_TOTAL_KEY = "goa-trip-villa-total";
+    const VILLA_TOTAL_DEFAULT = 143229;
 
     function hasStay(person) {
       return person.arrive != null && person.leave != null && person.leave > person.arrive;
@@ -902,12 +905,12 @@
     function loadVillaTotal() {
       try {
         const raw = localStorage.getItem(VILLA_TOTAL_KEY);
-        if (raw == null || raw === "") return null;
+        if (raw == null || raw === "") return VILLA_TOTAL_DEFAULT;
         const n = Math.round(Number(raw));
-        if (!Number.isFinite(n) || n < 0) return null;
+        if (!Number.isFinite(n) || n < 0) return VILLA_TOTAL_DEFAULT;
         return n;
       } catch (err) {
-        return null;
+        return VILLA_TOTAL_DEFAULT;
       }
     }
 
@@ -942,11 +945,25 @@
     function stayBill() {
       const weights = guests.map((g) => coveredNights(g));
       const nights = weights.reduce((sum, n) => sum + n, 0);
-      return {
-        weights,
-        nights,
-        amounts: splitByWeights(villaTotal, weights)
-      };
+      if (villaTotal == null) {
+        return { weights, nights, amounts: weights.map(() => null) };
+      }
+      const baseline = splitByWeights(
+        villaTotal,
+        guests.map((g) => (BASELINE_GUESTS.includes(g.name) ? coveredNights(g) : 0))
+      );
+      const amounts = guests.map((g, index) => {
+        if (!hasStay(g)) return 0;
+        if (FIXED_VILLA_SHARES[g.name] != null) return FIXED_VILLA_SHARES[g.name];
+        if (g.name === REMAINDER_GUEST) return 0;
+        return baseline[index] || 0;
+      });
+      const remainderIndex = guests.findIndex((g) => g.name === REMAINDER_GUEST);
+      if (remainderIndex >= 0 && hasStay(guests[remainderIndex])) {
+        const others = amounts.reduce((sum, amount, index) => (index === remainderIndex ? sum : sum + amount), 0);
+        amounts[remainderIndex] = villaTotal - others;
+      }
+      return { weights, nights, amounts };
     }
 
     function loadStays() {
@@ -1257,7 +1274,7 @@
       } else if (!stay.nights) {
         parts.push(`${inr(villaTotal)} is not split, because nobody overlaps 23–27 Dec`);
       } else {
-        parts.push(`${inr(villaTotal)} for the property across ${stay.nights} person-nights inside 23–27 Dec`);
+        parts.push(`${inr(villaTotal)} for the property. Mansi, Prutha, Vaish, Rahul, and Rachita pay ₹16,000 each. Varnika, Sayoni, and Angad keep their night shares. João pays the remainder`);
       }
       if (ride.total) {
         parts.push(`${inr(ride.carTotal)} for cars and ${inr(ride.driverTotal)} for drivers, split among the people there each day`);
